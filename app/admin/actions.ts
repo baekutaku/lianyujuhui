@@ -2252,6 +2252,17 @@ export async function createEventBundle(formData: FormData) {
     const youtubeUrlKr = String(formData.get("youtubeUrlKr") || "").trim();
     const thumbnailUrl = String(formData.get("thumbnailUrl") || "").trim();
 
+    // 수동 썸네일이 없으면 YouTube PV 썸네일 자동 사용
+    const youtubeThumbnailVideoId =
+      extractYoutubeVideoId(youtubeUrlCn) ??
+      extractYoutubeVideoId(youtubeUrlKr);
+
+    const resolvedThumbnailUrl =
+      thumbnailUrl ||
+      (youtubeThumbnailVideoId
+        ? `https://img.youtube.com/vi/${youtubeThumbnailVideoId}/hqdefault.jpg`
+        : "");
+
 const linkedCardSlugs = parseSlugLines(formData.get("linkedCardSlugs"));
     const linkedStorySlugs = parseSlugLines(formData.get("linkedStorySlugs"));
     const linkedPhoneItemSlugs = parseSlugLines(formData.get("linkedPhoneItemSlugs"));
@@ -2330,7 +2341,7 @@ const linkedCardSlugs = parseSlugLines(formData.get("linkedCardSlugs"));
         release_year: releaseYear,
         start_date: startDate || null,
         end_date: endDate || null,
-        thumbnail_url: thumbnailUrl || null,
+        thumbnail_url: resolvedThumbnailUrl || null,
         summary,
         visibility: meta.visibility,
         access_password_hash: meta.accessPasswordHash,
@@ -2518,6 +2529,17 @@ export async function updateEventBundle(formData: FormData) {
        const youtubeUrlCn = String(formData.get("youtubeUrlCn") || "").trim();
     const youtubeUrlKr = String(formData.get("youtubeUrlKr") || "").trim();
     const thumbnailUrl = String(formData.get("thumbnailUrl") || "").trim();
+
+    // 수동 썸네일이 없으면 YouTube PV 썸네일 자동 사용
+    const youtubeThumbnailVideoId =
+      extractYoutubeVideoId(youtubeUrlCn) ??
+      extractYoutubeVideoId(youtubeUrlKr);
+
+    const resolvedThumbnailUrl =
+      thumbnailUrl ||
+      (youtubeThumbnailVideoId
+        ? `https://img.youtube.com/vi/${youtubeThumbnailVideoId}/hqdefault.jpg`
+        : "");
     const isPublished =
       String(formData.get("isPublished") || "true").trim() === "true";
 
@@ -2584,7 +2606,7 @@ export async function updateEventBundle(formData: FormData) {
         summary,
         server_id: server.id,
         primary_character_id: character.id,
-        thumbnail_url: thumbnailUrl || null,
+        thumbnail_url: resolvedThumbnailUrl || null,
         visibility: meta.visibility,
         access_password_hash: meta.accessPasswordHash,
         access_hint: meta.accessHint,
@@ -3409,3 +3431,4 @@ export async function deleteSiteUpdate(formData: FormData) {
 
   redirect("/admin/updates?saved=1");
 }
+
