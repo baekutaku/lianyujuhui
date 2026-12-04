@@ -1458,7 +1458,7 @@ const admin = await isAdmin();
   
 
  const { data: rawStories, error } = await query;
-let stories = ((rawStories ?? []) as StoryCard[]).map((story) => ({
+let stories: StoryCard[] = ((rawStories ?? []) as StoryCard[]).map((story) => ({
   ...story,
   archive_kind: "story" as const,
   source_id: story.id,
@@ -2380,4 +2380,5 @@ return (
     </main>
   );
 }
+
 
