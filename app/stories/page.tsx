@@ -22,6 +22,9 @@ type StoryCard = {
   part_no?: number | null;
   chapter_no?: number | null;
   visibility?: string | null;
+  archive_kind?: "story" | "event";
+  source_id?: string;
+  event_subtype?: string | null;
 };
 
 type StoryThumb = {
@@ -129,7 +132,7 @@ const STORY_TAB_OPTIONS = [
     key: "all",
     label: "전체",
     subtypes: [],
-    desc: "등록된 전체 스토리",
+    desc: "스토리와 이벤트 · 기념일을 출시일 기준으로 함께 보여줍니다.",
   },
 ] as const;
 
@@ -230,7 +233,11 @@ function toStringArray(value: SearchParamValue) {
 }
 
 function getActiveTab(tab: string | undefined) {
-  return STORY_TAB_OPTIONS.find((item) => item.key === tab) ?? STORY_TAB_OPTIONS[0];
+  return (
+    STORY_TAB_OPTIONS.find((item) => item.key === tab) ??
+    STORY_TAB_OPTIONS.find((item) => item.key === "all") ??
+    STORY_TAB_OPTIONS[0]
+  );
 }
 const CHARACTER_SUBFILTER_TABS = new Set([
   "card",
@@ -1368,12 +1375,33 @@ const admin = await isAdmin();
 
   const { data: allPublishedStories } = await allPublishedStoriesQuery;
 
+  let allPublishedEvents: EventCard[] = [];
+  if (activeTab.key === "all") {
+    let allEventsQuery = supabase
+      .from("events")
+      .select("id, title, slug, subtype, release_year, start_date, summary, primary_character_id, visibility")
+      .eq("is_published", true);
+
+    if (!admin) {
+      allEventsQuery = allEventsQuery.neq("visibility", "private");
+    }
+
+    const { data: eventRows } = await allEventsQuery;
+    allPublishedEvents = (eventRows ?? []) as EventCard[];
+  }
+
   const yearOptions = Array.from(
-    new Set(
-      ((allPublishedStories ?? []) as { release_year: number | null }[])
+    new Set([
+      ...((allPublishedStories ?? []) as { release_year: number | null }[])
         .map((item) => item.release_year)
-        .filter((item): item is number => typeof item === "number")
-    )
+        .filter((item): item is number => typeof item === "number"),
+      ...allPublishedEvents
+        .map((item) =>
+          item.release_year ??
+          (item.start_date ? new Date(item.start_date).getFullYear() : null)
+        )
+        .filter((item): item is number => typeof item === "number"),
+    ])
   ).sort((a, b) => b - a);
 
   const tabCountMap = new Map<string, number>();
@@ -1381,6 +1409,14 @@ const admin = await isAdmin();
   STORY_TAB_OPTIONS.forEach((tabItem) => {
     if (!allPublishedStories) {
       tabCountMap.set(tabItem.key, 0);
+      return;
+    }
+
+    if (tabItem.key === "all") {
+      tabCountMap.set(
+        tabItem.key,
+        allPublishedStories.length + allPublishedEvents.length
+      );
       return;
     }
 
@@ -1422,7 +1458,34 @@ const admin = await isAdmin();
   
 
  const { data: rawStories, error } = await query;
-let stories = (rawStories ?? []) as StoryCard[];
+let stories = ((rawStories ?? []) as StoryCard[]).map((story) => ({
+  ...story,
+  archive_kind: "story" as const,
+  source_id: story.id,
+}));
+
+if (activeTab.key === "all" && allPublishedEvents.length > 0) {
+  stories.push(
+    ...allPublishedEvents.map((event) => ({
+      id: `event:${event.id}`,
+      source_id: event.id,
+      archive_kind: "event" as const,
+      event_subtype: event.subtype,
+      title: event.title,
+      slug: event.slug,
+      subtype: null,
+      release_year:
+        event.release_year ??
+        (event.start_date ? new Date(event.start_date).getFullYear() : null),
+      release_date: event.start_date,
+      summary: event.summary,
+      primary_character_id: event.primary_character_id,
+      part_no: null,
+      chapter_no: null,
+      visibility: event.visibility,
+    }))
+  );
+}
 
 if (activeTab.key === "main") {
   if (sub === "part1") {
@@ -1442,24 +1505,56 @@ if (activeTab.key === "main") {
   }
 }
 
+if (activeTab.key === "all" && selectedYears.length > 0) {
+  const selectedYearSet = new Set(selectedYears.map(Number));
+  stories = stories.filter((item) => {
+    if (item.release_year && selectedYearSet.has(item.release_year)) return true;
+    if (item.release_date) {
+      return selectedYearSet.has(new Date(item.release_date).getFullYear());
+    }
+    return false;
+  });
+}
 
 
-
-  const storyIds = stories.map((story) => story.id);
+  const storyIds = stories
+    .filter((story) => story.archive_kind !== "event")
+    .map((story) => story.source_id ?? story.id);
+  const eventIdsInAll = stories
+    .filter((story) => story.archive_kind === "event")
+    .map((story) => story.source_id ?? story.id.replace(/^event:/, ""));
   const itemCharacterMap = new Map<string, string[]>();
   const storyTagMap = new Map<string, string[]>();
 
-if (storyIds.length > 0) {
-  const { data: itemTagRows } = await supabase
-    .from("item_tags")
-    .select("item_id, tag_id, sort_order")
-    .eq("item_type", "story")
-    .in("item_id", storyIds)
-    .order("sort_order", { ascending: true });
+  const tagRowsByType: Array<{ item_id: string; tag_id: string; item_type: "story" | "event" }> = [];
 
-  const tagIds = Array.from(
-    new Set((itemTagRows ?? []).map((row) => row.tag_id))
-  );
+  if (selectedTag && storyIds.length > 0) {
+    const { data: storyItemTagRows } = await supabase
+      .from("item_tags")
+      .select("item_id, tag_id, sort_order")
+      .eq("item_type", "story")
+      .in("item_id", storyIds)
+      .order("sort_order", { ascending: true });
+
+    (storyItemTagRows ?? []).forEach((row) =>
+      tagRowsByType.push({ ...row, item_type: "story" })
+    );
+  }
+
+  if (selectedTag && eventIdsInAll.length > 0) {
+    const { data: eventItemTagRows } = await supabase
+      .from("item_tags")
+      .select("item_id, tag_id, sort_order")
+      .eq("item_type", "event")
+      .in("item_id", eventIdsInAll)
+      .order("sort_order", { ascending: true });
+
+    (eventItemTagRows ?? []).forEach((row) =>
+      tagRowsByType.push({ ...row, item_type: "event" })
+    );
+  }
+
+  const tagIds = Array.from(new Set(tagRowsByType.map((row) => row.tag_id)));
 
   if (tagIds.length > 0) {
     const { data: tagRows } = await supabase
@@ -1474,18 +1569,17 @@ if (storyIds.length > 0) {
       ])
     );
 
-    (itemTagRows ?? []).forEach((row) => {
+    tagRowsByType.forEach((row) => {
       const name = tagNameMap.get(row.tag_id);
       if (!name) return;
-
-      const prev = storyTagMap.get(row.item_id) ?? [];
+      const key = row.item_type === "event" ? `event:${row.item_id}` : row.item_id;
+      const prev = storyTagMap.get(key) ?? [];
       prev.push(name);
-      storyTagMap.set(row.item_id, prev);
+      storyTagMap.set(key, prev);
     });
   }
-}
 
-  if (storyIds.length > 0) {
+  if ((selectedCharacterIdSet.size > 0 || scope) && storyIds.length > 0) {
     const { data: itemCharacters } = await supabase
       .from("item_characters")
       .select("item_id, character_id")
@@ -1508,7 +1602,7 @@ if (storyIds.length > 0) {
       set.add(story.primary_character_id);
     }
 
-    const linkedIds = itemCharacterMap.get(story.id) ?? [];
+    const linkedIds = itemCharacterMap.get(story.source_id ?? story.id) ?? [];
     linkedIds.forEach((id) => set.add(id));
 
     return set;
@@ -1584,54 +1678,64 @@ if (selectedTag) {
   const startIndex = (currentPage - 1) * STORIES_PER_PAGE;
   const pagedStories = stories.slice(startIndex, startIndex + STORIES_PER_PAGE);
 
-  const filteredStoryIds = pagedStories.map((story) => story.id);
+  const filteredStoryIds = pagedStories
+    .filter((item) => item.archive_kind !== "event")
+    .map((item) => item.source_id ?? item.id);
+  const filteredEventIds = pagedStories
+    .filter((item) => item.archive_kind === "event")
+    .map((item) => item.source_id ?? item.id.replace(/^event:/, ""));
   const mediaMap = new Map<string, string>();
 
-  if (filteredStoryIds.length > 0) {
+  async function loadArchiveMedia(parentType: "story" | "event", ids: string[]) {
+    if (ids.length === 0) return;
+
     const { data: mediaAssets } = await supabase
       .from("media_assets")
       .select(
         "parent_id, media_type, usage_type, url, youtube_video_id, thumbnail_url, is_primary, sort_order"
       )
-      .eq("parent_type", "story")
-      .in("parent_id", filteredStoryIds)
+      .eq("parent_type", parentType)
+      .in("parent_id", ids)
       .order("is_primary", { ascending: false })
       .order("sort_order", { ascending: true });
 
     const grouped = new Map<string, StoryThumb[]>();
-
     (mediaAssets as StoryThumb[] | null)?.forEach((media) => {
       const arr = grouped.get(media.parent_id) ?? [];
       arr.push(media);
       grouped.set(media.parent_id, arr);
     });
 
-    grouped.forEach((items, storyId) => {
+    grouped.forEach((items, sourceId) => {
       const coverImage = items.find(
         (media) => media.media_type === "image" && media.usage_type === "cover"
+      );
+      const bannerImage = items.find(
+        (media) => media.media_type === "image" && media.usage_type === "banner"
       );
       const normalImage = items.find((media) => media.media_type === "image");
       const youtubeMedia = items.find((media) => media.media_type === "youtube");
 
-      let thumb = "";
-
-      if (coverImage?.url) {
-        thumb = coverImage.url;
-      } else if (normalImage?.url) {
-        thumb = normalImage.url;
-      } else if (youtubeMedia) {
-        thumb =
-          youtubeMedia.thumbnail_url ||
-          (youtubeMedia.youtube_video_id
-            ? `https://img.youtube.com/vi/${youtubeMedia.youtube_video_id}/hqdefault.jpg`
-            : "");
-      }
+      const thumb =
+        coverImage?.url ||
+        bannerImage?.url ||
+        normalImage?.url ||
+        youtubeMedia?.thumbnail_url ||
+        (youtubeMedia?.youtube_video_id
+          ? `https://img.youtube.com/vi/${youtubeMedia.youtube_video_id}/hqdefault.jpg`
+          : "");
 
       if (thumb) {
-        mediaMap.set(storyId, thumb);
+        const key = parentType === "event" ? `event:${sourceId}` : sourceId;
+        mediaMap.set(key, thumb);
       }
     });
   }
+
+  await Promise.all([
+    loadArchiveMedia("story", filteredStoryIds),
+    loadArchiveMedia("event", filteredEventIds),
+  ]);
 
   
 
@@ -1677,7 +1781,7 @@ return (
 
  <StoryCategoryCompactTabs
   activeKey={activeTab.key}
-  primaryKeys={["all", "main", "card"]}
+  primaryKeys={["all", "main", "card", "event"]}
   storageKey="stories-main-tabs"
   items={[
     {
@@ -1922,14 +2026,18 @@ return (
     {admin ? (
       <div className="story-archive-admin-mini">
         <Link
-           href={`/admin/stories/new${activeTab.key ? `?tab=${activeTab.key}${sub && sub !== "all" ? `&sub=${sub}` : ""}` : ""}`}
+          href={`/admin/stories/new${activeTab.key && activeTab.key !== "all" ? `?tab=${activeTab.key}${sub && sub !== "all" ? `&sub=${sub}` : ""}` : ""}`}
           className="story-archive-mini-btn story-archive-mini-btn-primary"
         >
           + 새 스토리
         </Link>
-
+        {activeTab.key === "all" ? (
+          <Link href="/admin/events/new" className="story-archive-mini-btn">
+            + 새 이벤트
+          </Link>
+        ) : null}
         <Link
-          href="/admin/stories"
+          href={activeTab.key === "all" ? "/admin/stories" : "/admin/stories"}
           className="story-archive-mini-btn"
         >
           관리
@@ -1950,32 +2058,37 @@ return (
           ) : null}
 
           {pagedStories.length === 0 ? (
-            <div className="empty-box">등록된 스토리가 없습니다.</div>
+            <div className="empty-box">등록된 항목이 없습니다.</div>
           ) : (
             <>
               <ul className="story-archive-list">
                 {pagedStories.map((story) => {
                   const thumb = mediaMap.get(story.id);
                   const tags = storyTagMap.get(story.id) ?? [];
+                  const isEvent = story.archive_kind === "event";
                   const visibilityLabel = getVisibilityLabel(story.visibility, admin);
 
                   return (
                    <li key={story.id} className="story-archive-item">
-  <div className="story-archive-card-shell">
+  <div className={`story-archive-card-shell${isEvent ? " is-event" : ""}`}>
     <Link
-  href={buildStoryDetailHref({
-    slug: story.slug,
-    tab: activeTab.key,
-    sub: sub !== "all" ? sub : undefined,
-    tag: selectedTag || undefined,
-    q,
-    years: selectedYears,
-    characters: rawSelectedCharacterKeys,
-    scope,
-    sort,
-    page: currentPage,
-  })}
-  className="story-archive-link"
+      href={
+        isEvent
+          ? `/events/${story.slug}`
+          : buildStoryDetailHref({
+              slug: story.slug,
+              tab: activeTab.key,
+              sub: sub !== "all" ? sub : undefined,
+              tag: selectedTag || undefined,
+              q,
+              years: selectedYears,
+              characters: rawSelectedCharacterKeys,
+              scope,
+              sort,
+              page: currentPage,
+            })
+      }
+      className="story-archive-link"
 >
       <div className="story-archive-media">
         {thumb ? (
@@ -1992,7 +2105,9 @@ return (
       <div className="story-archive-body">
         <div className="story-archive-meta-row">
           <span className="story-archive-badge">
-            {getSubtypeLabel(story.subtype)}
+            {isEvent
+              ? getEventSubtypeLabel(story.event_subtype ?? null)
+              : getSubtypeLabel(story.subtype)}
           </span>
 
           {visibilityLabel ? (
@@ -2018,8 +2133,8 @@ return (
           <Link
             key={tag}
             href={buildStoriesHref({
-              tab: activeTab.key,
-              sub: sub !== "all" ? sub : undefined,
+              tab: isEvent ? "event" : activeTab.key,
+              sub: isEvent ? undefined : sub !== "all" ? sub : undefined,
               tag,
               q: "",
               years: selectedYears,
@@ -2265,3 +2380,4 @@ return (
     </main>
   );
 }
+
