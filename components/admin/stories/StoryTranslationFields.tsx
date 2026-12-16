@@ -56,6 +56,7 @@ export default function StoryTranslationFields({
             initialValue={cnBody}
             height={700}
             autosyncMs={1500}
+            enableSections
           />
         </div>
 
@@ -89,6 +90,7 @@ export default function StoryTranslationFields({
             initialValue={krBody}
             height={700}
             autosyncMs={1500}
+            enableSections
           />
         </div>
       </div>

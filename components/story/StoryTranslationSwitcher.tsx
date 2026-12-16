@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import StorySectionReader from "@/components/story/StorySectionReader";
 
 type TranslationItem = {
   id: string;
@@ -144,7 +145,7 @@ export default function StoryTranslationSwitcher({ translations }: Props) {
 
   if (!hasSwitchableLanguages) {
     return (
-      <div className="translation-scroll-panel">
+      <StorySectionReader resetKey={translations.map((item) => item.id).join("|")}>
         <div style={{ display: "grid", gap: "20px" }}>
           {translations.map((translation) => (
             <TranslationBody
@@ -154,7 +155,7 @@ export default function StoryTranslationSwitcher({ translations }: Props) {
             />
           ))}
         </div>
-      </div>
+      </StorySectionReader>
     );
   }
 
@@ -190,12 +191,12 @@ export default function StoryTranslationSwitcher({ translations }: Props) {
         </div>
       ) : null}
 
-      <div className="translation-scroll-panel">
+      <StorySectionReader key={activeTranslation.id} resetKey={activeTranslation.id}>
         <TranslationBody
           title={activeTranslation.title}
           body={activeTranslation.body}
         />
-      </div>
+      </StorySectionReader>
     </>
   );
 }

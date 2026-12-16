@@ -342,6 +342,7 @@ const CHUNK_SIZE = 100;
             label="번역 본문"
             initialValue=""
             height="700px"
+            enableSections
           />
         </div>
 

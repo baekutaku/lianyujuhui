@@ -7,6 +7,7 @@ import { hasEventAccess } from "@/lib/utils/event-access";
 import { deleteEventBundle } from "@/app/admin/actions";
 import { getPhoneItemHref } from "@/lib/utils/getPhoneItemHref";
 import StoryMediaSwitcher from "@/components/story/StoryMediaSwitcher";
+import StorySectionReader from "@/components/story/StorySectionReader";
 import StoryRelatedContent from "@/components/story/StoryRelatedContent";
 import StoryRelatedQuickAccess from "@/components/story/StoryRelatedQuickAccess";
 
@@ -476,7 +477,7 @@ export default async function EventDetailPage({
           {!visibleTranslations || visibleTranslations.length === 0 ? (
             <div className="empty-box">등록된 번역이 없습니다.</div>
           ) : (
-            <div className="translation-scroll-panel">
+            <StorySectionReader resetKey={event.id}>
               <div style={{ display: "grid", gap: "20px" }}>
                 {visibleTranslations.map((translation) => (
                   <section key={translation.id}>
@@ -500,7 +501,7 @@ export default async function EventDetailPage({
                   </section>
                 ))}
               </div>
-            </div>
+            </StorySectionReader>
           )}
         </div>
       </section>

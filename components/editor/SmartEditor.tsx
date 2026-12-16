@@ -15,6 +15,7 @@ type SmartEditorProps = {
   label?: string;
   height?: number | string;
   autosyncMs?: number;
+  enableSections?: boolean;
 };
 
 type PreviewMode = "wide" | "pc" | "mobile";
@@ -262,6 +263,17 @@ function injectSmartEditorExtraStyle(doc: Document) {
   style.textContent = `
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
     @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&display=swap');
+
+    h3.story-section-heading,
+    [data-story-section="true"] {
+      display: block;
+      margin: 22px 0 10px !important;
+      padding: 7px 0 7px 11px !important;
+      border-left: 3px solid #9dbdd5 !important;
+      color: #4d6178 !important;
+      font-size: 17px !important;
+      font-weight: 700 !important;
+    }
 
     details.story-more {
       display: block;
@@ -733,6 +745,7 @@ export default function SmartEditor({
   label,
   height = 700,
   autosyncMs = 2000,
+  enableSections = false,
 }: SmartEditorProps) {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -791,6 +804,26 @@ export default function SmartEditor({
       editor.exec("UPDATE_CONTENTS_FIELD", []);
     } catch (error) {
       console.error("[SmartEditor] more block insert failed", error);
+    }
+  }
+
+  function insertSectionHeading() {
+    const editor = editorObjRef.current?.[0];
+    if (!editor) return;
+
+    const editingDoc = getCurrentEditingDocument(wrapperRef.current);
+    const existing = editingDoc?.querySelectorAll(
+      "h2, h3, h4, [data-story-section]"
+    ).length ?? 0;
+    const chapterNumber = existing + 1;
+    const sectionHtml = `<h3 class="story-section-heading" data-story-section="true">${chapterNumber}장</h3><p><br></p>`;
+
+    try {
+      editor.exec("FOCUS", []);
+      editor.exec("PASTE_HTML", [sectionHtml]);
+      syncEditorContents(editor);
+    } catch (error) {
+      console.error("[SmartEditor] section heading insert failed", error);
     }
   }
 
@@ -1160,6 +1193,16 @@ export default function SmartEditor({
           }}
         >
           <SmartEditorImageUpload onUploaded={insertUploadedImages} />
+          {enableSections ? (
+            <button
+              type="button"
+              onClick={insertSectionHeading}
+              className="smarteditor-section-insert-button"
+              title="커서 위치에 목차에 표시될 구간 제목을 삽입합니다. 삽입 후 제목은 본문에서 수정할 수 있습니다."
+            >
+              + 구간 제목 삽입
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={insertMoreBlock}

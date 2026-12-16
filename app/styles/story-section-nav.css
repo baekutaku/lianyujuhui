@@ -1,0 +1,234 @@
+/* Story / event reader: compact, in-flow chapter navigation.
+   It never overlays the translation. Only desktop/tablet readers see it. */
+.story-translation-panel .story-section-nav {
+  flex: 0 0 auto;
+  min-width: 0;
+  margin: 0 0 12px;
+  border: 1px solid rgba(178, 198, 219, .55);
+  border-radius: 12px;
+  background: rgba(248, 251, 255, .82);
+  color: #657589;
+  overflow: hidden;
+}
+
+.story-section-nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 39px;
+  padding: 5px 8px;
+}
+
+.story-section-nav button {
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.story-section-nav-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(225, 237, 250, .76);
+  padding: 6px 10px;
+  color: #526c84;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+.story-section-nav-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .88);
+  font-size: 10px;
+}
+
+.story-section-nav-current {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #77869a;
+  font-size: 12px;
+}
+
+.story-section-nav-arrows {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+}
+
+.story-section-nav-arrows button {
+  width: 27px;
+  height: 27px;
+  border: 1px solid rgba(196, 212, 226, .8);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .87);
+  color: #657f99;
+  font-size: 14px !important;
+}
+
+.story-section-nav button:focus-visible {
+  outline: 2px solid #7c9fbd;
+  outline-offset: 2px;
+}
+
+.story-section-nav-arrows button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+.story-section-nav-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 5px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 9px;
+  border-top: 1px solid rgba(188, 207, 225, .50);
+}
+
+.story-section-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  color: #68788c;
+  font-size: 12px !important;
+}
+
+.story-section-nav-item:hover,
+.story-section-nav-item.is-active {
+  background: rgba(225, 237, 249, .9);
+  border-color: rgba(177, 203, 228, .6);
+  color: #425e78;
+}
+
+.story-section-nav-item-number {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .83);
+  color: #7c90a6;
+  font-size: 10px;
+}
+
+.story-section-nav-item-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* In article headings are readable, not giant banners. */
+.story-translation-panel .translation-body h3.story-section-heading,
+.story-translation-panel .translation-body [data-story-section="true"] {
+  display: block;
+  margin: 24px 0 12px !important;
+  padding: 8px 0 8px 12px !important;
+  border-left: 3px solid rgba(134, 177, 207, .82);
+  color: #52677c !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.55 !important;
+}
+
+.smarteditor-section-insert-button {
+  height: 36px;
+  padding: 0 13px;
+  border: 1px solid rgba(130, 161, 195, .42);
+  border-radius: 9px;
+  background: rgba(230, 241, 255, .92);
+  color: #506b87;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+.smarteditor-section-insert-button:hover { background: #dcecfb; }
+
+/* The mobile reader's content scrolls as a page, so no extra control. */
+@media (max-width: 767px) {
+
+  .story-translation-panel .story-section-nav {
+    display: block;
+    margin: 0 0 10px;
+    border-radius: 9px;
+  }
+
+  .story-section-nav-bar {
+    min-height: 34px;
+    padding: 4px 6px;
+    gap: 8px;
+  }
+
+  .story-section-nav-toggle {
+    padding: 6px 9px;
+    font-size: 11px !important;
+  }
+
+  .story-section-nav-toggle::after {
+    content: "\25BE";
+    margin-left: 2px;
+  }
+
+  .story-section-nav-toggle[aria-expanded="true"]::after {
+    content: "\25B4";
+  }
+
+  .story-section-nav-current {
+    font-size: 11px;
+    text-align: right;
+  }
+
+  .story-section-nav-arrows {
+    display: none !important;
+  }
+
+  .story-section-nav-list {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: min(240px, 35vh);
+    overflow-y: auto;
+    padding: 6px;
+  }
+
+  .story-section-nav-item {
+    min-height: 42px;
+    padding: 7px 10px;
+    font-size: 12px !important;
+  }
+
+  .story-section-nav-item-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .story-translation-panel .translation-body h2,
+  .story-translation-panel .translation-body h3,
+  .story-translation-panel .translation-body h4,
+  .story-translation-panel .translation-body [data-story-section],
+  .story-translation-title {
+    scroll-margin-top: 100px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1180px) {
+  .story-section-nav-list { grid-template-columns: minmax(0, 1fr); }
+}

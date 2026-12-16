@@ -13,6 +13,7 @@ import "./styles/home.css";
 import "./styles/story-cards.css";
 import "./styles/phone.css";
 import "./styles/theme-final.css";
+import "./styles/story-section-nav.css";
 
 export const metadata: Metadata = {
   title: "연모고 동창회 / Baiqi Archive",

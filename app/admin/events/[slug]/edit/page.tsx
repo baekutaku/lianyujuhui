@@ -568,6 +568,7 @@ const storyCandidates: RelationCandidate[] =
             label="번역 본문"
             initialValue={translation?.body ?? ""}
             height="700px"
+            enableSections
           />
         </div>
 
