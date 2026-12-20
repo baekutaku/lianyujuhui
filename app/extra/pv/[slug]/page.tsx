@@ -1,3 +1,4 @@
+import { loadPvBySlug } from "@/lib/extra/pv/slug";
 import Link
   from "next/link";
 
@@ -549,32 +550,7 @@ export default async function Page({
       : supabase;
 
 
-  let query =
-    db
-      .from(
-        "extra_pv_items"
-      )
-      .select("*")
-      .eq(
-        "slug",
-        slug
-      );
-
-
-  if (!admin) {
-    query =
-      query.eq(
-        "is_published",
-        true
-      );
-  }
-
-
-  const {
-    data: item,
-  } =
-    await query
-      .maybeSingle();
+  const item = await loadPvBySlug(db, slug, !admin);
 
 
   if (!item) {
@@ -667,8 +643,7 @@ export default async function Page({
           {admin ? (
             <Link
               href={
-                "/extra/pv/" +
-                item.slug +
+                "/extra/pv/" + encodeURIComponent(item.slug) +
                 "/edit"
               }
               className="primary-button"

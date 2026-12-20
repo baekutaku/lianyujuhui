@@ -1,3 +1,4 @@
+import { loadPvBySlug } from "@/lib/extra/pv/slug";
 import Link
   from "next/link";
 
@@ -52,17 +53,7 @@ export default async function Page({
     await params;
 
 
-  const { data: item } =
-    await supabaseAdmin
-      .from(
-        "extra_pv_items"
-      )
-      .select("*")
-      .eq(
-        "slug",
-        slug
-      )
-      .maybeSingle();
+  const item = await loadPvBySlug(supabaseAdmin, slug, false);
 
 
   if (!item) {
@@ -107,7 +98,7 @@ export default async function Page({
 
         <Link
           href={
-            `/extra/pv/${item.slug}`
+            `/extra/pv/${encodeURIComponent(item.slug)}`
           }
           className="extra-back-link"
         >

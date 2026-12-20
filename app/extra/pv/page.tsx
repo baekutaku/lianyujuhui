@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 
 import {
   isAdmin,
@@ -524,8 +524,7 @@ export default async function Page({
                 <Link
                   key={item.id}
                   href={
-                    "/extra/pv/" +
-                    item.slug
+                    "/extra/pv/" + encodeURIComponent(item.slug)
                   }
                   className="extra-pv-card"
                 >

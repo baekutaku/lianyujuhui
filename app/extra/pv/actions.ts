@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 
 import {
   revalidatePath,
@@ -60,7 +60,7 @@ function slugify(
     .normalize("NFKC")
     .toLowerCase()
     .replace(
-      /[^a-z0-9가-힣]+/g,
+      /[^\p{L}\p{N}]+/gu,
       "-"
     )
     .replace(
@@ -706,13 +706,7 @@ async function buildPayload(
     );
 
 
-  const slug =
-    rawSlug ||
-    slugify(title) ||
-    (
-      "pv-" +
-      Date.now()
-    );
+  const slug = rawSlug || `${slugify(title) || "pv"}-${crypto.randomUUID()}`;
 
 
   const videos =
@@ -881,8 +875,7 @@ export async function createExtraPv(
 
 
   redirect(
-    "/extra/pv/" +
-    inserted.slug
+    "/extra/pv/" + encodeURIComponent(inserted.slug)
   );
 }
 
@@ -955,21 +948,18 @@ export async function updateExtraPv(
 
   if (oldSlug) {
     revalidatePath(
-      "/extra/pv/" +
-      oldSlug
+      "/extra/pv/" + encodeURIComponent(oldSlug)
     );
   }
 
 
   revalidatePath(
-    "/extra/pv/" +
-    payload.slug
+    "/extra/pv/" + encodeURIComponent(payload.slug)
   );
 
 
   redirect(
-    "/extra/pv/" +
-    payload.slug
+    "/extra/pv/" + encodeURIComponent(payload.slug)
   );
 }
 
