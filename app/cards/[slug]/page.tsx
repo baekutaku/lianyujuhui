@@ -482,6 +482,7 @@ case "oldest":
       afterThumb,
       beforeCover,
       afterCover,
+      ...cardGalleryImages.map((image) => image.url),
     ]);
 
   const { data: tagRows } = await supabase
@@ -595,6 +596,7 @@ const { data: relations } = await supabase
         <div className="card-detail-figma-media">
           <div className="card-detail-media-panel">
             <CardDetailMediaSwitcher
+              derivatives={cardDetailImageDerivatives}
               media={{
                 title: card.title,
                 beforeThumb,

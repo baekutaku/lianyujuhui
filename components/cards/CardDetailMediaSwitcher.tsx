@@ -98,9 +98,6 @@ export default function CardDetailMediaSwitcher({
     y: 0,
   });
 
-  const [derivativeMap, setDerivativeMap] =
-    useState<ImageDerivativeObject>(derivatives);
-
   const dialogRef =
     useRef<HTMLDialogElement | null>(null);
 
@@ -140,69 +137,8 @@ export default function CardDetailMediaSwitcher({
     [gallery, beforeUrl, afterUrl]
   );
 
-  const allSourceUrls = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          [
-            beforeUrl,
-            hasAfter ? afterUrl : "",
-            ...extraGallery.map((item) => item.url),
-          ].filter(Boolean)
-        )
-      ),
-    [beforeUrl, afterUrl, hasAfter, extraGallery]
-  );
-
-  useEffect(() => {
-    const missing = allSourceUrls.filter(
-      (source) => !derivativeMap[source]
-    );
-
-    if (missing.length === 0) return;
-
-    let cancelled = false;
-
-    fetch("/api/media/derivatives", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        sources: missing,
-      }),
-    })
-      .then(async (response) => {
-        if (!response.ok) return null;
-        return response.json();
-      })
-      .then((data) => {
-        if (
-          cancelled ||
-          !data?.derivatives
-        ) {
-          return;
-        }
-
-        setDerivativeMap((current) => ({
-          ...current,
-          ...data.derivatives,
-        }));
-      })
-      .catch((error) => {
-        console.warn(
-          "[CardDetailMediaSwitcher] derivative lookup failed",
-          error
-        );
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [allSourceUrls, derivativeMap]);
-
   function derivativeRow(source: string) {
-    return derivativeMap[
+    return derivatives[
       canonicalImageSource(source)
     ];
   }
