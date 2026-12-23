@@ -4,7 +4,7 @@ import PhoneShell from "@/components/phone/PhoneShell";
 import PhoneTopBar from "@/components/phone/PhoneTopBar";
 import PhoneTabNav from "@/components/phone/PhoneTabNav";
 import DeletePhoneItemButton from "@/components/admin/phone-items/DeletePhoneItemButton";
-import { supabase } from "@/lib/supabase/server";
+import { getPhoneReadClient } from "@/lib/phone/phone-read-cache";
 import { deletePhoneItem } from "@/app/admin/actions";
 import { isAdmin } from "@/lib/utils/admin-auth";
 import {
@@ -150,6 +150,7 @@ export default async function CharacterCallArchivePage({
 
   const admin = await isAdmin();
 
+  const supabase = getPhoneReadClient(admin);
   const { data, error } = await supabase
     .from("phone_items")
     .select("id, title, slug, created_at, release_year, release_date, subtype, content_json, is_published")

@@ -58,6 +58,7 @@ export default function PhoneTabNav({ currentPath }: Props) {
             <Link
               key={tab.href}
               href={tab.href}
+              prefetch={tab.href === "/phone-items/me" ? false : undefined}
               className={`phone-tab ${active ? "active" : ""}`}
             >
               <span className="phone-tab-icon-wrap">

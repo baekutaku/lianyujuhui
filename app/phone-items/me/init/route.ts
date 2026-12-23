@@ -19,7 +19,13 @@ export async function GET(request: NextRequest) {
 
   let guestId = cookieStore.get(GUEST_COOKIE_NAME)?.value?.trim();
 
-  const response = NextResponse.redirect(new URL(redirectTo, request.url));
+  const destination = new URL(redirectTo, request.url);
+  const response = NextResponse.redirect(
+    destination.origin === request.nextUrl.origin
+      ? destination
+      : new URL("/phone-items/me", request.url)
+  );
+  response.headers.set("Cache-Control", "private, no-store");
 
   if (!guestId) {
     guestId = randomUUID();
@@ -29,7 +35,8 @@ export async function GET(request: NextRequest) {
       value: guestId,
       httpOnly: true,
       sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
+      secure: process.env.NODE_ENV === "production" &&
+        !["localhost", "127.0.0.1", "[::1]"].includes(request.nextUrl.hostname),
       path: "/",
       maxAge: GUEST_COOKIE_MAX_AGE,
     });

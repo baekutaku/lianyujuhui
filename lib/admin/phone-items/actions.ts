@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { supabase } from "@/lib/supabase/server";
 import {
@@ -297,6 +297,8 @@ function revalidatePhoneItemPaths(
   const safeSlug = encodeURIComponent(rawSlug || "item");
 
   revalidatePath("/admin/phone-items");
+  updateTag("home-public-v1");
+  updateTag("phone-public-v1");
   revalidatePath("/phone-items");
   revalidatePath("/phone-items/articles");
   revalidatePath("/phone-items/calls");
@@ -1532,6 +1534,8 @@ async function syncPhoneItemRelationsFromForm(
   revalidatePath("/cards");
   revalidatePath("/stories");
   revalidatePath("/events");
+  updateTag("home-public-v1");
+  updateTag("phone-public-v1");
   revalidatePath("/phone-items");
 }
 
@@ -1820,6 +1824,8 @@ export async function deletePhoneItemAction(formData: FormData) {
   }
 
   revalidatePath("/admin/phone-items");
+  updateTag("home-public-v1");
+  updateTag("phone-public-v1");
   revalidatePath("/phone-items");
   revalidatePath("/phone-items/articles");
   revalidatePath("/phone-items/calls");

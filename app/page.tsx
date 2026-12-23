@@ -1,6 +1,8 @@
 import { supabase } from "@/lib/supabase/server";
 import HomeMixedBody from "@/components/home/HomeMixedBody";
 import HomeLobby from "@/components/home/HomeLobby";
+import { unstable_cache } from "next/cache";
+import { isAdmin } from "@/lib/utils/admin-auth";
 
 export const revalidate = 60;
 
@@ -23,14 +25,8 @@ function getRandomHeroImage(images: string[]) {
   );
 }
 
-export default async function HomePage() {
-  const [
-    { data: siteUpdates },
-    { data: latestMainStory },
-    { data: featuredEvent },
-    { data: homeHeroImages },
-  ] =
-    await Promise.all([
+async function loadHomeLobby(admin: boolean, strict = false) {
+  const results = await Promise.all([
       supabase
         .from("site_updates")
         .select("id, title, body, category, target_area, is_pinned, published_at")
@@ -43,6 +39,7 @@ export default async function HomePage() {
         .from("stories")
         .select("id, title, slug, release_date, release_year, created_at")
         .eq("is_published", true)
+        .in("visibility", admin ? ["public", "protected", "private"] : ["public"])
         .eq("subtype", "main_story")
         .order("created_at", { ascending: false })
         .limit(1)
@@ -51,6 +48,7 @@ export default async function HomePage() {
         .from("events")
         .select("id, title, slug, summary, start_date, end_date, thumbnail_url, created_at")
         .eq("is_published", true)
+        .in("visibility", admin ? ["public", "protected", "private"] : ["public"])
         .order("start_date", { ascending: false, nullsFirst: false })
         .order("created_at", { ascending: false })
         .limit(1)
@@ -63,6 +61,33 @@ export default async function HomePage() {
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: true }),
     ]);
+
+  if (strict) {
+    for (const result of results) {
+      if (result.error) throw new Error(result.error.message);
+    }
+  }
+
+  return results;
+}
+
+const cachedHomeLobby = unstable_cache(
+  () => loadHomeLobby(false, true),
+  ["home-lobby-v1"],
+  { revalidate: 300, tags: ["home-public-v1"] }
+);
+
+export default async function HomePage() {
+  const admin = await isAdmin();
+
+  const [
+    { data: siteUpdates },
+    { data: latestMainStory },
+    { data: featuredEvent },
+    { data: homeHeroImages },
+  ] = admin
+    ? await loadHomeLobby(true)
+    : await cachedHomeLobby().catch(() => loadHomeLobby(false));
 
   const mainStoryPreview = latestMainStory
     ? {

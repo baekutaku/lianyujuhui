@@ -5,7 +5,7 @@ import { isAdmin } from "@/lib/utils/admin-auth";
 import HomeCalendarWidget from "@/components/home/HomeCalendarWidget";
 import { getPhoneItemHref } from "@/lib/utils/getPhoneItemHref";
 import HomeGuestbookTabs from "@/components/home/HomeGuestbookTabs";
-import { unstable_noStore as noStore } from "next/cache";
+import { unstable_cache } from "next/cache";
 
 type StoryRow = {
   id: string;
@@ -230,17 +230,21 @@ function getPhoneMeta(subtype: string) {
 async function getLatestStoriesBySubtype(
   title: string,
   href: string,
-  subtype: string
+  subtype: string,
+  admin: boolean,
+  strict = false
 ): Promise<HomeSection> {
   const { data: stories, error } = await supabase
     .from("stories")
     .select("id, title, slug, subtype, release_year, release_date, created_at")
     .eq("is_published", true)
+    .in("visibility", admin ? ["public", "protected", "private"] : ["public"])
     .eq("subtype", subtype)
     .order("created_at", { ascending: false })
     .limit(10);
 
   if (error) {
+    if (strict) throw new Error(error.message);
     console.error(`[HomeMixedBody] ${title} fetch error:`, error);
     return { title, href, items: [] };
   }
@@ -252,7 +256,7 @@ async function getLatestStoriesBySubtype(
 
   const ids = rows.map((row) => row.id);
 
-  const { data: mediaAssets } = await supabase
+  const { data: mediaAssets, error: mediaError } = await supabase
     .from("media_assets")
     .select(
       "parent_id, media_type, usage_type, url, youtube_video_id, thumbnail_url, is_primary, sort_order"
@@ -262,6 +266,7 @@ async function getLatestStoriesBySubtype(
     .order("is_primary", { ascending: false })
     .order("sort_order", { ascending: true });
 
+  if (strict && mediaError) throw new Error(mediaError.message);
   const grouped = new Map<string, MediaRow[]>();
   (mediaAssets as MediaRow[] | null)?.forEach((item) => {
     const arr = grouped.get(item.parent_id) ?? [];
@@ -282,7 +287,7 @@ async function getLatestStoriesBySubtype(
   };
 }
 
-async function getLatestPhoneSection(): Promise<HomeSection> {
+async function getLatestPhoneSection(strict = false): Promise<HomeSection> {
   const { data, error } = await supabase
     .from("phone_items")
     .select("id, title, slug, subtype, created_at, content_json")
@@ -292,6 +297,7 @@ async function getLatestPhoneSection(): Promise<HomeSection> {
     .limit(10);
 
   if (error) {
+    if (strict) throw new Error(error.message);
     console.error("[HomeMixedBody] phone_items fetch error:", error);
     return { title: "휴대폰", href: "/phone-items", items: [] };
   }
@@ -312,17 +318,19 @@ async function getLatestPhoneSection(): Promise<HomeSection> {
   };
 }
 
-async function getLatestEventSection(): Promise<HomeSection> {
+async function getLatestEventSection(admin: boolean, strict = false): Promise<HomeSection> {
   const { data: rows, error } = await supabase
     .from("events")
     .select("id, title, slug, subtype, release_year, start_date, thumbnail_url")
     .eq("is_published", true)
+    .in("visibility", admin ? ["public", "protected", "private"] : ["public"])
     .order("start_date", { ascending: false, nullsFirst: false })
     .order("release_year", { ascending: false })
     .order("title", { ascending: true })
     .limit(10);
 
   if (error) {
+    if (strict) throw new Error(error.message);
     console.error("[HomeMixedBody] event fetch error:", error);
     return { title: "이벤트", href: "/stories?tab=event", items: [] };
   }
@@ -334,7 +342,7 @@ async function getLatestEventSection(): Promise<HomeSection> {
 
   const ids = eventRows.map((row) => row.id);
 
-  const { data: mediaAssets } = await supabase
+  const { data: mediaAssets, error: mediaError } = await supabase
     .from("media_assets")
     .select(
       "parent_id, media_type, usage_type, url, youtube_video_id, thumbnail_url, is_primary, sort_order"
@@ -344,6 +352,7 @@ async function getLatestEventSection(): Promise<HomeSection> {
     .order("is_primary", { ascending: false })
     .order("sort_order", { ascending: true });
 
+  if (strict && mediaError) throw new Error(mediaError.message);
   const grouped = new Map<string, MediaRow[]>();
   (mediaAssets as MediaRow[] | null)?.forEach((item) => {
     const arr = grouped.get(item.parent_id) ?? [];
@@ -364,7 +373,7 @@ async function getLatestEventSection(): Promise<HomeSection> {
   };
 }
 
-async function getCalendarEntries(): Promise<CalendarEntryRow[]> {
+async function getCalendarEntries(strict = false): Promise<CalendarEntryRow[]> {
   const { data, error } = await supabase
     .from("calendar_entries")
     .select("id, title, schedule_date, end_date, note, kind")
@@ -373,6 +382,7 @@ async function getCalendarEntries(): Promise<CalendarEntryRow[]> {
     .limit(120);
 
   if (error) {
+    if (strict) throw new Error(error.message);
     console.error("[HomeMixedBody] calendar_entries fetch error:", error);
     return [];
   }
@@ -427,26 +437,33 @@ type HomeMixedBodyProps = {
   updates?: SiteUpdate[];
 };
 
-export default async function HomeMixedBody({ lead, updates = [] }: HomeMixedBodyProps) {
-  noStore();
+async function loadHomeSections(admin: boolean, strict = false) {
+  return Promise.all([
+    getLatestStoriesBySubtype("메인스토리", "/stories?tab=main", "main_story", admin, strict),
+    getLatestStoriesBySubtype("외전", "/stories?tab=side", "side_story", admin, strict),
+    getLatestStoriesBySubtype("데이트", "/stories?tab=card", "card_story", admin, strict),
+    getLatestEventSection(admin, strict),
+    getLatestPhoneSection(strict),
+    getCalendarEntries(strict),
+  ]);
+}
 
+const cachedHomeSections = unstable_cache(
+  () => loadHomeSections(false, true),
+  ["home-sections-v1"],
+  { revalidate: 300, tags: ["home-public-v1"] }
+);
+
+export default async function HomeMixedBody({ lead, updates = [] }: HomeMixedBodyProps) {
   const admin = await isAdmin();
 
   const [
-    mainStory,
-    sideStory,
-    dateStory,
-    eventSection,
-    phoneSection,
-    calendarEntries,
+    [mainStory, sideStory, dateStory, eventSection, phoneSection, calendarEntries],
     guestbookList,
   ] = await Promise.all([
-    getLatestStoriesBySubtype("메인스토리", "/stories?tab=main", "main_story"),
-    getLatestStoriesBySubtype("외전", "/stories?tab=side", "side_story"),
-    getLatestStoriesBySubtype("데이트", "/stories?tab=card", "card_story"),
-    getLatestEventSection(),
-    getLatestPhoneSection(),
-    getCalendarEntries(),
+    admin
+      ? loadHomeSections(true)
+      : cachedHomeSections().catch(() => loadHomeSections(false)),
     getGuestbookList(admin),
   ]);
 

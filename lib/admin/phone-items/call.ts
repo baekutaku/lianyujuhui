@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { supabase } from "@/lib/supabase/server";
 import {
@@ -45,6 +45,8 @@ function revalidatePhoneItemPaths(rawSlug: string) {
   const safeSlug = encodeURIComponent(rawSlug || "item");
 
   revalidatePath("/admin/phone-items");
+  updateTag("home-public-v1");
+  updateTag("phone-public-v1");
   revalidatePath("/phone-items");
   revalidatePath(`/admin/phone-items/${safeSlug}/edit`);
 }
@@ -363,6 +365,8 @@ export async function deletePhoneItemAction(formData: FormData) {
   }
 
   revalidatePath("/admin/phone-items");
+  updateTag("home-public-v1");
+  updateTag("phone-public-v1");
   revalidatePath("/phone-items");
   redirect("/admin/phone-items");
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { isAdmin } from "@/lib/utils/admin-auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -19,6 +19,7 @@ async function requireHomeHeroAdmin() {
 }
 
 function revalidateHero() {
+  updateTag("home-public-v1");
   revalidatePath("/");
   revalidatePath("/admin/home-hero");
 }

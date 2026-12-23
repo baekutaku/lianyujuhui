@@ -5,7 +5,7 @@ import PhoneTopBar from "@/components/phone/PhoneTopBar";
 import PhoneTabNav from "@/components/phone/PhoneTabNav";
 import DeletePhoneItemButton from "@/components/admin/phone-items/DeletePhoneItemButton";
 import { deletePhoneItem } from "@/app/admin/actions";
-import { createServerSupabase } from "@/lib/supabase/server";
+import { getPhoneReadClient } from "@/lib/phone/phone-read-cache";
 import { isAdmin } from "@/lib/utils/admin-auth";
 import {
   DEFAULT_NAME_MAP,
@@ -107,13 +107,13 @@ function extractPreview(entries: unknown): string {
 }
 
 export default async function MessageHistoryPage({ params, searchParams }: PageProps) {
-  const supabase = createServerSupabase();
   const { characterKey } = await params;
   const resolvedSearchParams = searchParams ? await searchParams : {};
   const selectedCategory = normalizeCategory(resolvedSearchParams?.category);
   const selectedSort = normalizeSortMode(resolvedSearchParams?.sort);
   const admin = await isAdmin();
 
+  const supabase = getPhoneReadClient(admin);
   const { data, error } = await supabase
     .from("phone_items")
     .select("id, title, slug, created_at, release_year, release_date, content_json, is_published")

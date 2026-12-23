@@ -5,7 +5,7 @@ import PhoneTopBar from "@/components/phone/PhoneTopBar";
 import PhoneTabNav from "@/components/phone/PhoneTabNav";
 import DeletePhoneItemButton from "@/components/admin/phone-items/DeletePhoneItemButton";
 import { deletePhoneItem } from "@/app/admin/actions";
-import { supabase } from "@/lib/supabase/server";
+import { getPhoneReadClient } from "@/lib/phone/phone-read-cache";
 import { isAdmin } from "@/lib/utils/admin-auth";
 import {
   MOMENT_CATEGORY_LABEL_MAP,
@@ -156,6 +156,7 @@ export default async function CharacterMomentHistoryPage({
   const selectedSort = normalizeSortMode(resolvedSearchParams?.sort);
   const admin = await isAdmin();
 
+  const supabase = getPhoneReadClient(admin);
   const { data, error } = await supabase
     .from("phone_items")
     .select("id, title, slug, created_at, release_year, release_date, is_published, content_json")

@@ -2,7 +2,7 @@ import Link from "next/link";
 import PhoneShell from "@/components/phone/PhoneShell";
 import PhoneTopBar from "@/components/phone/PhoneTopBar";
 import PhoneTabNav from "@/components/phone/PhoneTabNav";
-import { supabase } from "@/lib/supabase/server";
+import { getPhoneReadClient, readPhoneSummary } from "@/lib/phone/phone-read-cache";
 import { isAdmin } from "@/lib/utils/admin-auth";
 
 type ArticleItemRow = {
@@ -63,12 +63,8 @@ export default async function PhoneArticlesPage() {
     </div>
   ) : null;
 
-  const { data: items, error } = await supabase
-    .from("phone_items")
-    .select("id, slug, title, created_at, is_published, content_json")
-    .eq("subtype", "article")
-    .eq("is_published", true)
-    .order("created_at", { ascending: false });
+  const supabase = getPhoneReadClient(admin);
+  const { data: items, error } = await readPhoneSummary(supabase, "article");
 
   if (error) throw new Error(error.message);
 

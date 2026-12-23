@@ -3,7 +3,7 @@ import PhoneShell from "@/components/phone/PhoneShell";
 import PhoneTopBar from "@/components/phone/PhoneTopBar";
 import PhoneTabNav from "@/components/phone/PhoneTabNav";
 import MessageInboxList from "@/components/phone/message/MessageInboxList";
-import { createServerSupabase } from "@/lib/supabase/server";
+import { getPhoneReadClient, readPhoneSummary } from "@/lib/phone/phone-read-cache";
 import { isAdmin } from "@/lib/utils/admin-auth";
 import {
   DEFAULT_AVATAR_MAP,
@@ -54,15 +54,10 @@ function getPreview(item: PhoneItemRow): string {
 }
 
 export default async function MessagesPage() {
-  const supabase = createServerSupabase();
   const admin = await isAdmin();
 
-  const { data, error } = await supabase
-    .from("phone_items")
-    .select("id, title, slug, preview_text, created_at, content_json, is_published")
-    .eq("subtype", "message")
-    .eq("is_published", true)
-    .order("created_at", { ascending: false });
+  const supabase = getPhoneReadClient(admin);
+  const { data, error } = await readPhoneSummary(supabase, "message");
 
   const adminSlot = admin ? (
     <div className="history-top-admin">

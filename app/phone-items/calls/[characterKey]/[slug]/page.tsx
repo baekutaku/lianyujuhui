@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import PhoneShell from "@/components/phone/PhoneShell";
-import { supabase } from "@/lib/supabase/server";
+import { getPhoneReadClient } from "@/lib/phone/phone-read-cache";
+import { isAdmin } from "@/lib/utils/admin-auth";
 import CallDetail from "@/components/phone/call/CallDetail";
 
 type PageProps = {
@@ -38,6 +39,7 @@ export default async function CallDetailPage({ params }: PageProps) {
   const { characterKey, slug: rawSlug } = await params;
   const slug = safeDecode(rawSlug);
 
+  const supabase = getPhoneReadClient(await isAdmin());
   const { data: item, error } = await supabase
     .from("phone_items")
     .select("id, title, slug, subtype, embed_url, content_json, is_published")

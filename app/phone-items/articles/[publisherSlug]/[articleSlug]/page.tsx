@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import PhoneShell from "@/components/phone/PhoneShell";
 import PhoneTopBar from "@/components/phone/PhoneTopBar";
 import PhoneTabNav from "@/components/phone/PhoneTabNav";
-import { supabase } from "@/lib/supabase/server";
+import { getPhoneReadClient } from "@/lib/phone/phone-read-cache";
+import { isAdmin } from "@/lib/utils/admin-auth";
 
 type PageProps = {
   params: Promise<{
@@ -58,6 +59,7 @@ export default async function PhoneArticleDetailPage({ params }: PageProps) {
   const publisherSlug = safeDecode(rawPublisherSlug).trim();
   const articleSlug = safeDecode(rawArticleSlug).trim();
 
+  const supabase = getPhoneReadClient(await isAdmin());
   const { data: item, error } = await supabase
     .from("phone_items")
     .select("id, slug, title, preview_text, is_published, content_json")

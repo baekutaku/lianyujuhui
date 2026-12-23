@@ -5,7 +5,7 @@ import PhoneTopBar from "@/components/phone/PhoneTopBar";
 import PhoneTabNav from "@/components/phone/PhoneTabNav";
 import MomentChoiceTrigger from "@/components/phone/moment/MomentChoiceTrigger";
 import InlineOriginalText from "@/components/phone/InlineOriginalText";
-import { supabase } from "@/lib/supabase/server";
+import { getPhoneReadClient } from "@/lib/phone/phone-read-cache";
 import { isAdmin } from "@/lib/utils/admin-auth";
 import { getCurrentViewerProfile } from "@/lib/phone/get-current-viewer-profile";
 
@@ -235,6 +235,7 @@ export default async function MomentDetailPage({
   const admin = await isAdmin();
   const viewerProfile = await getCurrentViewerProfile();
 
+  const supabase = getPhoneReadClient(admin);
   const { data, error } = await supabase
     .from("phone_items")
     .select("id, title, slug, created_at, is_published, content_json")

@@ -5,7 +5,7 @@ import PhoneMeScreen from "@/components/phone/PhoneMeScreen";
 import PhoneTabNav from "@/components/phone/PhoneTabNav";
 import PhoneProfileShell from "@/components/phone/PhoneProfileShell";
 import { getPhoneProfileActor } from "@/lib/phone/get-phone-profile-actor";
-import { redirect } from "next/navigation";
+import PhoneGuestInit from "@/components/phone/PhoneGuestInit";
 import { getMomentCountByAuthorKey } from "@/lib/phone/moment-author";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -37,7 +37,7 @@ export default async function PhoneMePage() {
   const actor = await getPhoneProfileActor();
 
   if (actor.needsGuestCookie) {
-    redirect("/phone-items/me/init?redirectTo=/phone-items/me");
+    return <PhoneGuestInit />;
   }
 
   const cookieStore = await cookies();

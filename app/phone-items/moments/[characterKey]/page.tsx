@@ -6,7 +6,7 @@ import MomentFeedFilterButton from "@/components/phone/moment/MomentFeedFilterBu
 import MomentFeedPost, {
   type MomentFeedItem,
 } from "@/components/phone/moment/MomentFeedPost";
-import { supabase } from "@/lib/supabase/server";
+import { getPhoneReadClient } from "@/lib/phone/phone-read-cache";
 import { isAdmin } from "@/lib/utils/admin-auth";
 import { normalizeMomentCategory } from "@/lib/phone/moment-filters";
 import { getCurrentViewerProfile } from "@/lib/phone/get-current-viewer-profile";
@@ -167,6 +167,7 @@ export default async function CharacterMomentsPage({
 const isViewerMoment = characterKey === "mc";
 console.log("viewerProfile", viewerProfile);
 
+  const supabase = getPhoneReadClient(admin);
   const { data, error } = await supabase
     .from("phone_items")
     .select(

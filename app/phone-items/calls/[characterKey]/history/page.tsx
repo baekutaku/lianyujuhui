@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import PhoneShell from "@/components/phone/PhoneShell";
 import PhoneTopBar from "@/components/phone/PhoneTopBar";
 import PhoneTabNav from "@/components/phone/PhoneTabNav";
-import { supabase } from "@/lib/supabase/server";
+import { getPhoneReadClient, readPhoneSummary } from "@/lib/phone/phone-read-cache";
+import { isAdmin } from "@/lib/utils/admin-auth";
 
 const DEFAULT_AVATAR_MAP: Record<string, string> = {
   baiqi: "/profile/baiqi.png",
@@ -88,12 +89,8 @@ export default async function CharacterCallsPage({ params, searchParams }: PageP
 
   if (!characterLabel) notFound();
 
-  const { data, error } = await supabase
-    .from("phone_items")
-    .select("id, title, slug, subtype, created_at, release_year, release_date, is_published, content_json")
-    .eq("is_published", true)
-    .in("subtype", ["call", "video_call"])
-    .order("created_at", { ascending: false });
+  const supabase = getPhoneReadClient(await isAdmin());
+  const { data, error } = await readPhoneSummary(supabase, "call");
 
   if (error) {
     return (

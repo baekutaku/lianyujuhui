@@ -4,7 +4,8 @@ import PhoneShell from "@/components/phone/PhoneShell";
 import PhoneTopBar from "@/components/phone/PhoneTopBar";
 import PhoneTabNav from "@/components/phone/PhoneTabNav";
 import MessageThreadView from "@/components/phone/message/MessageThreadView";
-import { createServerSupabase } from "@/lib/supabase/server";
+import { getPhoneReadClient, readPhoneSummary } from "@/lib/phone/phone-read-cache";
+import { isAdmin } from "@/lib/utils/admin-auth";
 import { getCurrentViewerProfile } from "@/lib/phone/get-current-viewer-profile";
 import {
   DEFAULT_AVATAR_MAP,
@@ -18,17 +19,12 @@ type PageProps = {
 };
 
 export default async function CharacterMessagePage({ params, searchParams }: PageProps) {
-  const supabase = createServerSupabase();
   const { characterKey } = await params;
   const resolved = searchParams ? await searchParams : {};
   const viewerProfile = await getCurrentViewerProfile();
 
-  const { data, error } = await supabase
-    .from("phone_items")
-    .select("id, title, slug, created_at, content_json, is_published")
-    .eq("subtype", "message")
-    .eq("is_published", true)
-    .order("created_at", { ascending: false });
+  const supabase = getPhoneReadClient(await isAdmin());
+  const { data, error } = await readPhoneSummary(supabase, "message");
 
   if (error) notFound();
 
@@ -55,6 +51,17 @@ export default async function CharacterMessagePage({ params, searchParams }: Pag
   }
 
   if (!item) notFound();
+
+  const { data: fullItem, error: fullError } = await supabase
+    .from("phone_items")
+    .select("id, title, slug, created_at, content_json, is_published")
+    .eq("subtype", "message")
+    .eq("is_published", true)
+    .eq("id", item.id)
+    .maybeSingle();
+
+  if (fullError || !fullItem) notFound();
+  item = fullItem;
 
   const characterName =
     item.content_json?.characterName ||

@@ -196,7 +196,7 @@ import { notFound } from "next/navigation";
 import PhoneShell from "@/components/phone/PhoneShell";
 import PhoneTopBar from "@/components/phone/PhoneTopBar";
 import MessageThreadView from "@/components/phone/message/MessageThreadView";
-import { supabase } from "@/lib/supabase/server";
+import { getPhoneReadClient } from "@/lib/phone/phone-read-cache";
 import { isAdmin } from "@/lib/utils/admin-auth";
 import { getCurrentViewerProfile } from "@/lib/phone/get-current-viewer-profile";
 
@@ -256,6 +256,7 @@ export default async function CharacterMessageThreadPage({
   const admin = await isAdmin();
   const viewerProfile = await getCurrentViewerProfile();
 
+  const supabase = getPhoneReadClient(admin);
   const { data, error } = await supabase
     .from("phone_items")
     .select("id, title, slug, created_at, content_json, is_published")

@@ -2,7 +2,7 @@
 import PhoneShell from "@/components/phone/PhoneShell";
 import PhoneTopBar from "@/components/phone/PhoneTopBar";
 import PhoneTabNav from "@/components/phone/PhoneTabNav";
-import { supabase } from "@/lib/supabase/server";
+import { getPhoneReadClient, readPhoneSummary } from "@/lib/phone/phone-read-cache";
 import { isAdmin } from "@/lib/utils/admin-auth";
 import CallHistoryList from "@/components/phone/call/CallHistoryList";
 
@@ -90,12 +90,8 @@ export default async function CallsPage({ searchParams }: PageProps) {
   const selectedSort = normalizeSortMode(resolvedSearchParams.sort);
   const admin = await isAdmin();
 
-  const { data, error } = await supabase
-    .from("phone_items")
-    .select("id, title, slug, created_at, release_year, release_date, subtype, is_published, content_json")
-    .in("subtype", ["call", "video_call"])
-    .eq("is_published", true)
-    .order("created_at", { ascending: false });
+  const supabase = getPhoneReadClient(admin);
+  const { data, error } = await readPhoneSummary(supabase, "call");
 
   if (error) {
     throw new Error(error.message);
