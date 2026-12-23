@@ -178,7 +178,7 @@ export default async function CharacterCallsPage({ params, searchParams }: PageP
 
           <div className="call-history-list">
             {items.map((item) => (
-              <Link
+              <Link prefetch={false}
                 key={item.id}
                 href={`/phone-items/calls/${item.characterKey}/${item.slug}`}
                 className="call-history-item"

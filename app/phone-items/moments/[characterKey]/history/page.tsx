@@ -359,7 +359,7 @@ export default async function CharacterMomentHistoryPage({
                     ) : null}
                   </div>
 
-                  <Link
+                  <Link prefetch={false}
                     href={`/phone-items/moments/${characterKey}/${item.slug}`}
                     style={{ textDecoration: "none", color: "inherit" }}
                   >

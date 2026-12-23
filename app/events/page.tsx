@@ -97,7 +97,7 @@ export default async function EventsPage() {
 
             return (
               <li key={event.id} className="story-thumb-card">
-                <Link href={`/events/${event.slug}`} className="story-thumb-link">
+                <Link prefetch={false} href={`/events/${event.slug}`} className="story-thumb-link">
                   <div className="story-thumb-media">
                     {imageUrl ? (
                       <img

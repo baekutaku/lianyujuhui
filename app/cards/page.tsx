@@ -1059,7 +1059,7 @@ function buildIllustrationToggleHref(nextEnabled: boolean) {
                 key={`illustration-${item.id}`}
                 className="cards-mixed-item cards-mixed-illustration"
               >
-                <Link
+                <Link prefetch={false}
                   href={
                     currentListQuery
                       ? `/illustrations/${item.id}?${currentListQuery}`
@@ -1100,7 +1100,7 @@ function buildIllustrationToggleHref(nextEnabled: boolean) {
               key={`card-${card.id}`}
               className="cards-mixed-item cards-mixed-card"
             >
-              <Link
+              <Link prefetch={false}
                 href={
                   currentListQuery
                     ? `/cards/${card.slug}?${currentListQuery}`
@@ -1166,7 +1166,7 @@ function buildIllustrationToggleHref(nextEnabled: boolean) {
 
           return (
             <li key={card.id} className="card-thumb-card">
-              <Link
+              <Link prefetch={false}
                 href={
                   currentListQuery
                     ? `/cards/${card.slug}?${currentListQuery}`
@@ -1252,7 +1252,7 @@ function buildIllustrationToggleHref(nextEnabled: boolean) {
         const isActive = pageNumber === currentPage;
 
         return (
-          <Link
+          <Link prefetch={false}
             key={pageNumber}
             href={buildCardsPageHref(pageNumber)}
             className={`cards-pagination-number${isActive ? " is-active" : ""}`}

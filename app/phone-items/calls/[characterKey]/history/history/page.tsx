@@ -312,7 +312,7 @@ export default async function CharacterCallArchivePage({
                     </div>
                   </div>
 
-                  <Link
+                  <Link prefetch={false}
                     href={`/phone-items/calls/${item.characterKey}/${item.slug}`}
                     style={{
                       textDecoration: "none",

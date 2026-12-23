@@ -235,7 +235,7 @@ export default function MomentFeedPost({ item }: MomentFeedPostProps) {
   <div className="moment-name-row">
   <span className="moment-name-text">{item.authorName}</span>
 
-  <Link
+  <Link prefetch={false}
     href={`/phone-items/moments/${item.authorKey}/${item.slug}`}
     className="moment-refresh-button"
     aria-label="모멘트 상세"

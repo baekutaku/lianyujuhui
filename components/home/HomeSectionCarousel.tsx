@@ -162,7 +162,7 @@ export default function HomeSectionCarousel({
             }}
           >
             {items.map((item) => (
-              <Link key={item.id} href={item.href} className="home-carousel-card">
+              <Link prefetch={false} key={item.id} href={item.href} className="home-carousel-card">
                 <div className="home-mixed-thumb">
                   {item.thumb ? (
                     <img src={item.thumb} alt={item.title} />

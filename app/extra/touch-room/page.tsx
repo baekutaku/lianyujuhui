@@ -584,7 +584,7 @@ export default async function Page({
 
 
               return (
-                <Link
+                <Link prefetch={false}
                   key={item.id}
                   href={
                     "/extra/touch-room/" +

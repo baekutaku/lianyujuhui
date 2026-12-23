@@ -1068,7 +1068,7 @@ const admin = await isAdmin();
                         className="story-archive-item"
                       >
                         <div className="story-archive-card-shell is-event">
-                          <Link
+                          <Link prefetch={false}
                             href={`/events/${event.slug}`}
                             className="story-archive-link"
                           >
@@ -1117,7 +1117,7 @@ const admin = await isAdmin();
                           {tags.length > 0 ? (
                             <div className="story-archive-tags-inline">
                               {tags.map((tag) => (
-                                <Link
+                                <Link prefetch={false}
                                   key={tag}
                                   href={buildStoriesHref({
                                     tab: "event",
@@ -1191,7 +1191,7 @@ const admin = await isAdmin();
                           eventCurrentPage;
 
                         return (
-                          <Link
+                          <Link prefetch={false}
                             key={pageNumber}
                             href={buildStoriesHref({
                               tab: "event",
@@ -2081,7 +2081,7 @@ return (
                   return (
                    <li key={story.id} className="story-archive-item">
   <div className={`story-archive-card-shell${isEvent ? " is-event" : ""}`}>
-    <Link
+    <Link prefetch={false}
       href={
         isEvent
           ? `/events/${story.slug}`
@@ -2140,7 +2140,7 @@ return (
     {tags.length > 0 ? (
       <div className="story-archive-tags-inline">
         {tags.map((tag) => (
-          <Link
+          <Link prefetch={false}
             key={tag}
             href={buildStoriesHref({
               tab: isEvent ? "event" : activeTab.key,
@@ -2210,7 +2210,7 @@ return (
                           currentPage;
 
                         return (
-                          <Link
+                          <Link prefetch={false}
                             key={pageNumber}
                             href={buildStoriesHref({
                               tab:

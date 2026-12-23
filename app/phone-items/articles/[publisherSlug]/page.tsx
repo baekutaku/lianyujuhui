@@ -58,7 +58,7 @@ export default async function PhoneArticleHistoryPage({ params }: PageProps) {
 >
   <div style={{ display: "grid", gap: 18 }}>
     {articleItems.map((item) => (
-      <Link
+      <Link prefetch={false}
         key={item.id}
         href={`/phone-items/articles/${publisherSlug}/${item.slug}`}
         style={{

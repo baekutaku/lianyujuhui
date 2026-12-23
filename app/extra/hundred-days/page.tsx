@@ -212,7 +212,7 @@ export default async function Page({
 
           {rows.map(
             (item: any) => (
-              <Link
+              <Link prefetch={false}
                 key={item.id}
                 href={
                   "/extra/hundred-days/" +

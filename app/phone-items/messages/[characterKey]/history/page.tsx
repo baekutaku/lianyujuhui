@@ -297,7 +297,7 @@ export default async function MessageHistoryPage({ params, searchParams }: PageP
                     )}
                   </div>
 
-                  <Link
+                  <Link prefetch={false}
                     href={`/phone-items/messages/${characterKey}/${item.slug}`}
                     style={{ textDecoration: "none", color: "inherit", display: "contents" }}
                   >

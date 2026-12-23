@@ -40,12 +40,12 @@ export default function CallHistoryItem({
         </div>
       </Link>
 
-      <Link href={detailHref} className="call-main">
+      <Link prefetch={false} href={detailHref} className="call-main">
         <div className="call-name">{characterName}</div>
         <div className="call-title">{title}</div>
       </Link>
 
-      <Link
+      <Link prefetch={false}
         href={detailHref}
         className="call-action"
         aria-label={isVideo ? "영상통화 보기" : "통화 보기"}

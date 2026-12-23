@@ -18,7 +18,7 @@ export default function MessageInboxItem({
   slug,
 }: MessageInboxItemProps) {
   return (
-    <Link
+    <Link prefetch={false}
       href={`/phone-items/messages/${characterKey}/${slug}`}
       className="message-inbox-item"
     >
