@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import InlineOriginalText from "@/components/phone/InlineOriginalText";
+import MessageImageBubble from "./MessageImageBubble";
 
 type TextEntry = {
   type: "text";
@@ -167,32 +168,14 @@ function ThreadEntries({
                     fallbackSrc={DEFAULT_OTHER_AVATAR}
                   />
                 </Link>
-                <div className="thread-bubble thread-image-bubble">
-                  <img
-                    src={entry.url}
-                    alt={entry.caption ?? "message image"}
-                    className="thread-image"
-                  />
-                  {entry.caption ? (
-                    <div className="thread-image-caption">{entry.caption}</div>
-                  ) : null}
-                </div>
+                <MessageImageBubble url={entry.url} caption={entry.caption} />
               </div>
             );
           }
 
           return (
             <div key={index} className="thread-row right">
-              <div className="thread-bubble thread-image-bubble">
-                <img
-                  src={entry.url}
-                  alt={entry.caption ?? "message image"}
-                  className="thread-image"
-                />
-                {entry.caption ? (
-                  <div className="thread-image-caption">{entry.caption}</div>
-                ) : null}
-              </div>
+              <MessageImageBubble url={entry.url} caption={entry.caption} />
               <Link href={myProfileHref} className="thread-mini-avatar-link">
                 <SafeAvatar src={myAvatarUrl} fallbackSrc={DEFAULT_MY_AVATAR} />
               </Link>
