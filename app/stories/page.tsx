@@ -1364,6 +1364,29 @@ const admin = await isAdmin();
   }
 
 
+ let query = supabase
+    .from("stories")
+    .select(
+      "id, title, slug, subtype, release_year, release_date, summary, primary_character_id, part_no, chapter_no, visibility"
+    )
+    .eq("is_published", true)
+    .neq("subtype", "promo_video");
+
+  if (!admin) {
+    query = query.neq("visibility", "private");
+  }
+
+  if (activeTab.subtypes.length > 0) {
+    query = query.in("subtype", [...activeTab.subtypes]);
+  }
+
+  if (selectedYears.length > 0) {
+    query = query.in(
+      "release_year",
+      selectedYears.map((value) => Number(value))
+    );
+  }
+
   let allPublishedStoriesQuery = supabase
     .from("stories")
     .select("id, subtype, release_year, visibility")
@@ -1374,7 +1397,18 @@ const admin = await isAdmin();
     allPublishedStoriesQuery = allPublishedStoriesQuery.neq("visibility", "private");
   }
 
-  const { data: allPublishedStories } = await allPublishedStoriesQuery;
+  const reuseAllRows = activeTab.subtypes.length === 0 && selectedYears.length === 0;
+
+  const [rawResult, countResult] = await Promise.all([
+    query,
+    reuseAllRows ? Promise.resolve(null) : allPublishedStoriesQuery,
+  ]);
+
+  const { data: rawStories, error } = rawResult;
+
+  const allPublishedStories = countResult
+    ? countResult.data
+    : error ? (await allPublishedStoriesQuery).data : rawStories;
 
   let allPublishedEvents: EventCard[] = [];
   if (activeTab.key === "all") {
@@ -1433,32 +1467,7 @@ const admin = await isAdmin();
     tabCountMap.set(tabItem.key, count);
   });
 
- let query = supabase
-    .from("stories")
-    .select(
-      "id, title, slug, subtype, release_year, release_date, summary, primary_character_id, part_no, chapter_no, visibility"
-    )
-    .eq("is_published", true)
-    .neq("subtype", "promo_video");
 
-  if (!admin) {
-    query = query.neq("visibility", "private");
-  }
-
-  if (activeTab.subtypes.length > 0) {
-    query = query.in("subtype", [...activeTab.subtypes]);
-  }
-
-  if (selectedYears.length > 0) {
-    query = query.in(
-      "release_year",
-      selectedYears.map((value) => Number(value))
-    );
-  }
-
-  
-
- const { data: rawStories, error } = await query;
 let stories: StoryCard[] = ((rawStories ?? []) as StoryCard[]).map((story) => ({
   ...story,
   archive_kind: "story" as const,
@@ -1580,7 +1589,7 @@ if (activeTab.key === "all" && selectedYears.length > 0) {
     });
   }
 
-  if ((selectedCharacterIdSet.size > 0 || scope) && storyIds.length > 0) {
+  if (storyIds.length > 0 && (scope === "multi" || scope === "all_cast" || (selectedCharacterIdSet.size > 0 && scope !== "route"))) {
     const { data: itemCharacters } = await supabase
       .from("item_characters")
       .select("item_id, character_id")

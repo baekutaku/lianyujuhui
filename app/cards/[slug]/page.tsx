@@ -558,7 +558,7 @@ const { data: relations } = await supabase
       phoneIds.length > 0
         ? supabase
             .from("phone_items")
-            .select("id, title, slug, subtype, content_json")
+            .select("id, title, slug, subtype, character_key:content_json->>characterKey, author_key:content_json->>authorKey")
             .in("id", phoneIds)
         : Promise.resolve({ data: [] as any[] }),
       eventIds.length > 0
@@ -689,7 +689,7 @@ const { data: relations } = await supabase
             phoneItems={(phoneItems ?? []).map((item: any) => ({
               id: item.id,
               title: item.title,
-              href: getPhoneItemHref(item),
+              href: getPhoneItemHref({ ...item, content_json: { characterKey: item.character_key, authorKey: item.author_key } }),
               kicker: getPhoneSubtypeLabel(item.subtype),
             }))}
             cards={(relatedCards ?? []).map((relCard: any) => ({

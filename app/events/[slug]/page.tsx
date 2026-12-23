@@ -285,10 +285,10 @@ export default async function EventDetailPage({
     if (phoneIds.length > 0) {
       const { data: phoneItems } = await supabase
         .from("phone_items")
-        .select("id, title, slug, subtype, content_json")
+        .select("id, title, slug, subtype, character_key:content_json->>characterKey, author_key:content_json->>authorKey")
         .in("id", phoneIds);
 
-      relatedPhoneItems = phoneItems ?? [];
+      relatedPhoneItems = (phoneItems ?? []).map(item => ({ ...item, content_json: { characterKey: item.character_key, authorKey: item.author_key } }));
     }
 
     if (eventIds.length > 0) {

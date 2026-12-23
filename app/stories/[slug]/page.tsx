@@ -463,10 +463,9 @@ const activeTab = getActiveTab(tab);
 
 supabase = getArchiveReadClient(admin || story.visibility !== "public" || !story.is_published, true);
 
-  const { data: characters } = await supabase
-  .from("characters")
-  .select("id, key, name_ko")
-  .order("sort_order", { ascending: true });
+  const { data: characters } = selectedCharacterKeys.length > 0 || scope === "all_cast"
+  ? await supabase.from("characters").select("id, key, name_ko").order("sort_order", { ascending: true })
+  : { data: [] };
 
 const characterRows = (characters ?? []) as CharacterRow[];
 const selectedCharacters = characterRows.filter((item) =>
@@ -521,7 +520,7 @@ const navStoryIds = navStories.map((item) => item.id);
 const itemCharacterMap = new Map<string, string[]>();
 const storyTagMap = new Map<string, string[]>();
 
-if (navStoryIds.length > 0) {
+if (selectedTag && navStoryIds.length > 0) {
   const { data: itemTagRows } = await supabase
     .from("item_tags")
     .select("item_id, tag_id, sort_order")
@@ -555,7 +554,7 @@ if (navStoryIds.length > 0) {
   }
 }
 
-if (navStoryIds.length > 0) {
+if (navStoryIds.length > 0 && (scope === "multi" || scope === "all_cast" || (selectedCharacterIdSet.size > 0 && scope !== "route"))) {
   const { data: itemCharacters } = await supabase
     .from("item_characters")
     .select("item_id, character_id")
@@ -821,14 +820,14 @@ if (relations && relations.length > 0) {
   if (phoneRelationIds.length > 0) {
     const { data: phoneItems, error: phoneError } = await supabase
   .from("phone_items")
-  .select("id, title, slug, subtype, content_json")
+  .select("id, title, slug, subtype, character_key:content_json->>characterKey, author_key:content_json->>authorKey")
   .in("id", phoneRelationIds);
 
     if (phoneError) {
       console.error("[stories/[slug]] related phone items fetch error:", phoneError);
     }
 
-    relatedPhoneItems = phoneItems ?? [];
+    relatedPhoneItems = (phoneItems ?? []).map(item => ({ ...item, content_json: { characterKey: item.character_key, authorKey: item.author_key } }));
   }
 
   if (eventRelationIds.length > 0) {

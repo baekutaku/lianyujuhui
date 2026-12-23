@@ -201,9 +201,9 @@ const eventCandidates: RelationCandidate[] =
     tags: itemTagsMap.get(item.id) ?? [],
   })) ?? [];
 // 임시 디버그
-  console.log("[DEBUG] relationSourceIds count:", relationSourceIds.length);
-  console.log("[DEBUG] itemTagsMap size:", itemTagsMap.size);
-  console.log("[DEBUG] storyCandidates sample:", storyCandidates.slice(0, 3).map(c => ({ title: c.title, tags: c.tags })));
+
+
+
   return (
     <main>
       <header className="page-header">
