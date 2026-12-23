@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { supabase } from "@/lib/supabase/server";
+import { getCardReadClient } from "@/lib/cards/card-read-cache";
 import { isAdmin } from "@/lib/utils/admin-auth";
 import { deleteCard } from "@/app/admin/actions";
 import CardDetailMediaSwitcher from "@/components/cards/CardDetailMediaSwitcher";
@@ -176,6 +176,7 @@ export default async function CardDetailPage({
   searchParams,
 }: PageProps) {
   const admin = await isAdmin();
+  const supabase = getCardReadClient(admin);
   const rawSlug = (await params).slug;
   const slug = safeDecodeSlug(rawSlug);
   const resolvedSearchParams = searchParams ? await searchParams : {};
@@ -201,13 +202,15 @@ export default async function CardDetailPage({
   const listQueryString = listParams.toString();
   const cardsListHref = listQueryString ? `/cards?${listQueryString}` : "/cards";
 
-  const { data: card, error } = await supabase
+  let cardQuery = supabase
     .from("cards")
     .select(
       "id, title, slug, rarity, attribute, release_year, release_date, thumbnail_url, cover_image_url, summary, card_category, is_published, created_at, primary_character_id"
     )
-    .eq("slug", slug)
-    .maybeSingle();
+    .eq("slug", slug);
+
+  if (!admin) cardQuery = cardQuery.eq("is_published", true);
+  const { data: card, error } = await cardQuery.maybeSingle();
 
   if (error) {
     console.error("[cards/[slug]] card fetch error:", error);

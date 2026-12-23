@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { supabase } from "@/lib/supabase/server";
+import { getCardReadClient } from "@/lib/cards/card-read-cache";
 import { isAdmin } from "@/lib/utils/admin-auth";
 import CardsFilterModal from "@/components/cards/CardsFilterModal";
 import CardsSortModal from "@/components/cards/CardsSortModal";
@@ -168,6 +168,7 @@ export default async function CardsPage({ searchParams }: CardsPageProps) {
   const page = Math.max(1, Number(String(params?.page || "1")) || 1);
   const ITEMS_PER_PAGE = 15;
 
+  const supabase = getCardReadClient(admin);
   const { characters, cardMeta } = cachedFilterData;
   const characterKeyMap = new Map(
     (characters ?? []).map((item: any) => [item.id, item.key])

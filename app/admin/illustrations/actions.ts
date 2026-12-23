@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { isAdmin } from "@/lib/utils/admin-auth";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 
@@ -153,6 +153,8 @@ export async function createIllustration(formData: FormData) {
     throw imageError;
   }
 
+  updateTag("cards-public-v1");
+  updateTag("cards-filter-options");
   revalidatePath("/cards");
   revalidatePath("/admin/cards");
   redirect("/admin/cards?type=illustration");
@@ -199,6 +201,8 @@ export async function updateIllustration(formData: FormData) {
 
   await syncIllustrationImages(id, imageUrls, primaryImageUrl);
 
+  updateTag("cards-public-v1");
+  updateTag("cards-filter-options");
   revalidatePath("/cards");
   revalidatePath("/admin/cards");
   redirect("/admin/cards?type=illustration");
@@ -212,6 +216,8 @@ export async function deleteIllustration(formData: FormData) {
   const supabase = getAdminSupabase();
   const { error } = await supabase.from("illustrations").delete().eq("id", id);
   if (error) throw new Error(error.message);
+  updateTag("cards-public-v1");
+  updateTag("cards-filter-options");
   revalidatePath("/cards"); revalidatePath("/admin/cards");
   redirect("/admin/cards?type=illustration");
 }

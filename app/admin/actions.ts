@@ -1,6 +1,6 @@
 ﻿"use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { supabase } from "@/lib/supabase/server";
 import { getAdminSupabase } from "@/lib/supabase/admin";
@@ -640,6 +640,8 @@ await syncRelationsBySlugs({
       if (coverAfterError) throw new Error(coverAfterError.message);
     }
 
+    updateTag("cards-public-v1");
+    updateTag("cards-filter-options");
     revalidatePath("/admin/cards");
     revalidatePath("/cards");
   } catch (error) {
@@ -813,6 +815,7 @@ export async function createStory(formData: FormData) {
 
     await syncStoryTags(insertedStory.id, tagLabels);
 
+    updateTag("home-public-v1");
     revalidatePath("/admin/stories");
     revalidatePath("/stories");
 
@@ -862,6 +865,7 @@ export async function createTranslation(formData: FormData) {
     throw new Error(error.message);
   }
 
+  updateTag("home-public-v1");
   revalidatePath("/admin/stories");
   revalidatePath("/stories");
   redirect("/admin/stories");
@@ -927,6 +931,7 @@ export async function updateStory(formData: FormData) {
     throw new Error(error.message);
   }
 
+  updateTag("home-public-v1");
   revalidatePath("/admin/stories");
   revalidatePath("/stories");
   redirect("/admin/stories");
@@ -1573,6 +1578,8 @@ export async function updateCard(formData: FormData) {
     // revalidatePath("/cards");
     // revalidatePath(`/cards/${rawSlug}`);
 // 1차 테스트
+updateTag("cards-public-v1");
+updateTag("cards-filter-options");
 revalidatePath("/admin/cards");
     revalidatePath("/cards");
     revalidatePath(`/cards/${safeSlug}`);
@@ -1602,6 +1609,7 @@ export async function updateTranslation(formData: FormData) {
     throw new Error(error.message);
   }
 
+  updateTag("home-public-v1");
   revalidatePath("/admin/stories");
   revalidatePath("/stories");
   redirect("/admin/stories");
@@ -1830,6 +1838,7 @@ export async function createStoryBundle(formData: FormData) {
       slugs: linkedEventSlugs,
     });
 
+    updateTag("home-public-v1");
     revalidatePath("/admin/stories");
     revalidatePath("/stories");
     revalidatePath("/extra/pv");
@@ -2122,6 +2131,7 @@ export async function updateStoryBundle(formData: FormData) {
       slugs: linkedEventSlugs,
     });
 
+    updateTag("home-public-v1");
     revalidatePath("/admin/stories");
     revalidatePath("/stories");
     revalidatePath("/extra/pv");
@@ -2185,6 +2195,7 @@ export async function deleteStoryBundle(formData: FormData) {
     throw new Error(`stories 삭제 실패: ${storyError.message}`);
   }
 
+  updateTag("home-public-v1");
   revalidatePath("/admin/stories");
   revalidatePath("/stories");
   redirect("/admin/stories");
@@ -2466,6 +2477,7 @@ await syncIncomingRelationsBySlugs({
       slugs: linkedRelatedEventSlugs,
     });
 
+    updateTag("home-public-v1");
     revalidatePath("/admin/events");
     revalidatePath("/events");
     revalidatePath("/stories");
@@ -2808,6 +2820,7 @@ export async function updateEventBundle(formData: FormData) {
 
     await syncEventEventRelationsBySlugs(eventId, linkedEventSlugs);
 
+    updateTag("home-public-v1");
     revalidatePath("/admin/events");
     revalidatePath("/events");
     revalidatePath(`/events/${safeOriginalSlug}`);
@@ -2857,6 +2870,7 @@ export async function deleteEventBundle(formData: FormData) {
     throw new Error(`events 삭제 실패: ${eventError.message}`);
   }
 
+  updateTag("home-public-v1");
   revalidatePath("/admin/events");
   revalidatePath("/events");
   revalidatePath("/stories");
@@ -2893,6 +2907,8 @@ export async function deleteCard(formData: FormData) {
     throw new Error(`cards 삭제 실패: ${cardError.message}`);
   }
 
+  updateTag("cards-public-v1");
+  updateTag("cards-filter-options");
   revalidatePath("/admin/cards");
   revalidatePath("/cards");
 
@@ -2992,8 +3008,12 @@ export async function createBulkRelation(formData: FormData) {
     }
 
     revalidatePath("/admin/relations");
+    updateTag("cards-public-v1");
+    updateTag("cards-filter-options");
     revalidatePath("/admin/cards");
+    updateTag("home-public-v1");
     revalidatePath("/admin/stories");
+    updateTag("home-public-v1");
     revalidatePath("/admin/events");
   } catch (error) {
     const message =
@@ -3045,6 +3065,7 @@ export async function createCalendarEntry(formData: FormData) {
   });
 
   if (error) throw new Error(error.message);
+  updateTag("home-public-v1");
   revalidatePath("/");
 }
 
@@ -3078,6 +3099,7 @@ export async function updateCalendarEntry(formData: FormData) {
     .eq("id", id);
 
   if (error) throw new Error(error.message);
+  updateTag("home-public-v1");
   revalidatePath("/");
 }
 
@@ -3103,6 +3125,7 @@ export async function deleteCalendarEntry(formData: FormData) {
     throw new Error(error.message);
   }
 
+  updateTag("home-public-v1");
   revalidatePath("/");
 }
 
@@ -3256,6 +3279,7 @@ export async function createAnonymousMessage(formData: FormData) {
     throw new Error(error.message);
   }
 
+  updateTag("home-public-v1");
   revalidatePath("/");
   revalidatePath("/admin/anonymous");
 }
@@ -3273,6 +3297,7 @@ export async function approveAnonymousMessage(formData: FormData) {
 
   if (error) throw new Error(error.message);
 
+  updateTag("home-public-v1");
   revalidatePath("/");
   revalidatePath("/admin/anonymous");
 }
@@ -3289,6 +3314,7 @@ export async function deleteAnonymousMessage(formData: FormData) {
 
   if (error) throw new Error(error.message);
 
+  updateTag("home-public-v1");
   revalidatePath("/");
   revalidatePath("/admin/anonymous");
 }
@@ -3348,6 +3374,7 @@ export async function createSiteUpdate(formData: FormData) {
     redirect(`/admin/updates?error=${encodeURIComponent(error.message)}`);
   }
 
+  updateTag("home-public-v1");
   revalidatePath("/");
   revalidatePath("/admin/updates");
 
@@ -3396,6 +3423,7 @@ export async function updateSiteUpdate(formData: FormData) {
     redirect(`/admin/updates?error=${encodeURIComponent(error.message)}`);
   }
 
+  updateTag("home-public-v1");
   revalidatePath("/");
   revalidatePath("/admin/updates");
 
@@ -3426,6 +3454,7 @@ export async function deleteSiteUpdate(formData: FormData) {
     redirect(`/admin/updates?error=${encodeURIComponent(error.message)}`);
   }
 
+  updateTag("home-public-v1");
   revalidatePath("/");
   revalidatePath("/admin/updates");
 
