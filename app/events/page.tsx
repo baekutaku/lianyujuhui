@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { createServerSupabase } from "@/lib/supabase/server";
-const supabase = createServerSupabase();
+import { getArchiveReadClient } from "@/lib/story-event-read-cache";
+import { isAdmin } from "@/lib/utils/admin-auth";
 
 function extractYoutubeVideoId(url: string) {
   const regExp = /(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/;
@@ -13,7 +13,9 @@ function getYoutubeThumbnail(videoId: string) {
 }
 
 export default async function EventsPage() {
-  const { data: events, error } = await supabase
+  const admin = await isAdmin();
+  const supabase = getArchiveReadClient(admin);
+  let eventQuery = supabase
     .from("events")
     .select(
       "id, title, slug, subtype, release_year, start_date, end_date, is_published, thumbnail_url"
@@ -21,6 +23,8 @@ export default async function EventsPage() {
     .eq("is_published", true)
     .order("start_date", { ascending: false })
     .order("created_at", { ascending: false });
+  if (!admin) eventQuery = eventQuery.neq("visibility", "private");
+  const { data: events, error } = await eventQuery;
 
   const eventIds = (events ?? []).map((event) => event.id);
 

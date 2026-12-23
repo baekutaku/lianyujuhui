@@ -1,6 +1,6 @@
 ﻿import { notFound } from "next/navigation";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase/server";
+import { getArchiveReadClient } from "@/lib/story-event-read-cache";
 import { isAdmin } from "@/lib/utils/admin-auth";
 import { unlockProtectedEvent } from "@/app/events/[slug]/actions";
 import { hasEventAccess } from "@/lib/utils/event-access";
@@ -121,6 +121,7 @@ export default async function EventDetailPage({
   const slug = safeDecodeSlug(rawSlug).trim();
   const resolvedSearchParams = searchParams ? await searchParams : {};
   const admin = await isAdmin();
+  let supabase = getArchiveReadClient(true);
 
    const sub = resolvedSearchParams.sub ?? "";
 
@@ -178,6 +179,8 @@ export default async function EventDetailPage({
 
 // 이전/다음 이벤트 목록 조회
   // subtype 파라미터가 있으면 해당 subtype만, 없으면 전체
+  supabase = getArchiveReadClient(admin || event.visibility !== "public" || !event.is_published, true);
+
   let navEventQuery = supabase
     .from("events")
     .select("id, slug, title, start_date, release_year, created_at")
@@ -199,13 +202,15 @@ export default async function EventDetailPage({
       ? navEvents[currentEventIndex + 1]
       : null;
 
-  const { data: translations, error: translationError } = await supabase
+  let translationQuery = supabase
     .from("translations")
     .select("id, title, body, translation_type, is_primary, is_published, created_at")
     .eq("parent_type", "event")
     .eq("parent_id", event.id)
     .order("is_primary", { ascending: false })
     .order("created_at", { ascending: true });
+  if (!admin) translationQuery = translationQuery.eq("is_published", true);
+  const { data: translations, error: translationError } = await translationQuery;
 
   const visibleTranslations = admin
     ? (translations ?? [])

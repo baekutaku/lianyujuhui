@@ -816,6 +816,7 @@ export async function createStory(formData: FormData) {
     await syncStoryTags(insertedStory.id, tagLabels);
 
     updateTag("home-public-v1");
+    updateTag("archive-public-v1");
     revalidatePath("/admin/stories");
     revalidatePath("/stories");
 
@@ -866,6 +867,7 @@ export async function createTranslation(formData: FormData) {
   }
 
   updateTag("home-public-v1");
+  updateTag("archive-public-v1");
   revalidatePath("/admin/stories");
   revalidatePath("/stories");
   redirect("/admin/stories");
@@ -932,6 +934,7 @@ export async function updateStory(formData: FormData) {
   }
 
   updateTag("home-public-v1");
+  updateTag("archive-public-v1");
   revalidatePath("/admin/stories");
   revalidatePath("/stories");
   redirect("/admin/stories");
@@ -1610,6 +1613,7 @@ export async function updateTranslation(formData: FormData) {
   }
 
   updateTag("home-public-v1");
+  updateTag("archive-public-v1");
   revalidatePath("/admin/stories");
   revalidatePath("/stories");
   redirect("/admin/stories");
@@ -1839,6 +1843,7 @@ export async function createStoryBundle(formData: FormData) {
     });
 
     updateTag("home-public-v1");
+    updateTag("archive-public-v1");
     revalidatePath("/admin/stories");
     revalidatePath("/stories");
     revalidatePath("/extra/pv");
@@ -2132,6 +2137,7 @@ export async function updateStoryBundle(formData: FormData) {
     });
 
     updateTag("home-public-v1");
+    updateTag("archive-public-v1");
     revalidatePath("/admin/stories");
     revalidatePath("/stories");
     revalidatePath("/extra/pv");
@@ -2196,6 +2202,7 @@ export async function deleteStoryBundle(formData: FormData) {
   }
 
   updateTag("home-public-v1");
+  updateTag("archive-public-v1");
   revalidatePath("/admin/stories");
   revalidatePath("/stories");
   redirect("/admin/stories");
@@ -2478,6 +2485,7 @@ await syncIncomingRelationsBySlugs({
     });
 
     updateTag("home-public-v1");
+    updateTag("archive-public-v1");
     revalidatePath("/admin/events");
     revalidatePath("/events");
     revalidatePath("/stories");
@@ -2821,6 +2829,7 @@ export async function updateEventBundle(formData: FormData) {
     await syncEventEventRelationsBySlugs(eventId, linkedEventSlugs);
 
     updateTag("home-public-v1");
+    updateTag("archive-public-v1");
     revalidatePath("/admin/events");
     revalidatePath("/events");
     revalidatePath(`/events/${safeOriginalSlug}`);
@@ -2871,6 +2880,7 @@ export async function deleteEventBundle(formData: FormData) {
   }
 
   updateTag("home-public-v1");
+  updateTag("archive-public-v1");
   revalidatePath("/admin/events");
   revalidatePath("/events");
   revalidatePath("/stories");
@@ -3012,8 +3022,10 @@ export async function createBulkRelation(formData: FormData) {
     updateTag("cards-filter-options");
     revalidatePath("/admin/cards");
     updateTag("home-public-v1");
+    updateTag("archive-public-v1");
     revalidatePath("/admin/stories");
     updateTag("home-public-v1");
+    updateTag("archive-public-v1");
     revalidatePath("/admin/events");
   } catch (error) {
     const message =

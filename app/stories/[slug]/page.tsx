@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase/server";
+import { getArchiveReadClient } from "@/lib/story-event-read-cache";
 import { isAdmin } from "@/lib/utils/admin-auth";
 import { deleteStoryBundle } from "@/app/admin/actions";
 import ConfirmSubmitButton from "@/components/admin/common/ConfirmSubmitButton";
@@ -357,6 +357,7 @@ const { slug: rawSlug } = await params;
 const slug = safeDecodeSlug(rawSlug).trim();
 const resolvedSearchParams = searchParams ? await searchParams : {};
 const admin = await isAdmin();
+  let supabase = getArchiveReadClient(true);
 
 const passwordError = toSingleString(resolvedSearchParams?.passwordError);
 const selectedTag = toSingleString(resolvedSearchParams?.tag);
@@ -435,7 +436,11 @@ const activeTab = getActiveTab(tab);
     sort,
     page: currentPage,
   });
-   if (story.visibility === "private" && !admin) {
+   if (!story.is_published && !admin) {
+    notFound();
+  }
+
+  if (story.visibility === "private" && !admin) {
     notFound();
   }
 
@@ -456,7 +461,9 @@ const activeTab = getActiveTab(tab);
   }
 
 
-const { data: characters } = await supabase
+supabase = getArchiveReadClient(admin || story.visibility !== "public" || !story.is_published, true);
+
+  const { data: characters } = await supabase
   .from("characters")
   .select("id, key, name_ko")
   .order("sort_order", { ascending: true });
@@ -695,7 +702,7 @@ const nextStoryHref = nextStory ? buildStoryNavHref(nextStory.slug) : null;
       .filter(Boolean) as string[];
   }
 
-  const { data: translations, error: translationError } = await supabase
+  let translationQuery = supabase
     .from("translations")
     .select(
   "id, title, body, language_code, translation_type, is_primary, is_published, created_at"
@@ -704,6 +711,8 @@ const nextStoryHref = nextStory ? buildStoryNavHref(nextStory.slug) : null;
     .eq("parent_id", story.id)
     .order("is_primary", { ascending: false })
     .order("created_at", { ascending: true });
+  if (!admin) translationQuery = translationQuery.eq("is_published", true);
+  const { data: translations, error: translationError } = await translationQuery;
 
   if (translationError) {
     console.error("[stories/[slug]] translations fetch error:", translationError);

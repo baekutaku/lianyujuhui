@@ -1,5 +1,5 @@
 ﻿import Link from "next/link";
-import { supabase } from "@/lib/supabase/server";
+import { getArchiveReadClient } from "@/lib/story-event-read-cache";
 import { isAdmin } from "@/lib/utils/admin-auth";
 import StoriesFilterModal from "@/components/story/StoriesFilterModal";
 import StoryCategoryCompactTabs from "@/components/story/StoryCategoryCompactTabs";
@@ -477,6 +477,7 @@ const selectedCharacterKeys = resolveSelectedCharacterKeys(
 
   const activeTab = getActiveTab(tab);
 const admin = await isAdmin();
+  const supabase = getArchiveReadClient(admin);
 
   const { data: characters } = await supabase
     .from("characters")
