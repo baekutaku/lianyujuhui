@@ -1,4 +1,5 @@
-﻿import { notFound } from "next/navigation";
+import { getContentShareMetadata } from "@/lib/share-metadata";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getArchiveReadClient } from "@/lib/story-event-read-cache";
 import { isAdmin } from "@/lib/utils/admin-auth";
@@ -563,4 +564,11 @@ export default async function EventDetailPage({
       />
     </main>
   );
+}
+
+
+export async function generateMetadata({ params }: {
+  params: Promise<{ slug: string }>;
+}) {
+  return getContentShareMetadata("event", await params);
 }

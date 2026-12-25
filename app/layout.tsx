@@ -1,4 +1,5 @@
-﻿import type { Metadata } from "next";
+import { getHomeShareMetadata } from "@/lib/share-metadata";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";
 import { isAdmin } from "@/lib/utils/admin-auth";
@@ -15,10 +16,9 @@ import "./styles/phone.css";
 import "./styles/theme-final.css";
 import "./styles/story-section-nav.css";
 
-export const metadata: Metadata = {
-  title: "연모고 동창회 / Baiqi Archive",
-  description: "Love and Producer Baiqi archive · KR / CN",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return getHomeShareMetadata();
+}
 
 const primaryNav = [
   { href: "/", label: "홈", icon: "home" },

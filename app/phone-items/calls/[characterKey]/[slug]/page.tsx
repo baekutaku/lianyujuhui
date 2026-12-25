@@ -1,3 +1,4 @@
+import { getContentShareMetadata } from "@/lib/share-metadata";
 import { notFound } from "next/navigation";
 import PhoneShell from "@/components/phone/PhoneShell";
 import { getPhoneReadClient } from "@/lib/phone/phone-read-cache";
@@ -111,4 +112,10 @@ return (
     </div>
   </main>
 );
+}
+
+export async function generateMetadata({ params }: {
+  params: Promise<{ characterKey: string; slug: string }>;
+}) {
+  return getContentShareMetadata("call", await params);
 }

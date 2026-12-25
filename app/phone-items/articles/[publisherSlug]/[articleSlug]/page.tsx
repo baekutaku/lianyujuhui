@@ -1,3 +1,4 @@
+import { getContentShareMetadata } from "@/lib/share-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PhoneShell from "@/components/phone/PhoneShell";
@@ -401,4 +402,10 @@ lineHeight: 1.8,
       </PhoneShell>
     </main>
   );
+}
+
+export async function generateMetadata({ params }: {
+  params: Promise<{ publisherSlug: string; articleSlug: string }>;
+}) {
+  return getContentShareMetadata("article", await params);
 }

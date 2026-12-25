@@ -1,3 +1,4 @@
+import { getContentShareMetadata } from "@/lib/share-metadata";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getArchiveReadClient } from "@/lib/story-event-read-cache";
@@ -1138,4 +1139,10 @@ const hasConnections =
 
     </main>
   );
+}
+
+export async function generateMetadata({ params }: {
+  params: Promise<{ slug: string }>;
+}) {
+  return getContentShareMetadata("story", await params);
 }

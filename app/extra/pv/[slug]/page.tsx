@@ -1,3 +1,4 @@
+import { getContentShareMetadata } from "@/lib/share-metadata";
 import { loadPvBySlug } from "@/lib/extra/pv/slug";
 import Link
   from "next/link";
@@ -804,4 +805,11 @@ export default async function Page({
 
     </main>
   );
+}
+
+
+export async function generateMetadata({ params }: {
+  params: Promise<{ slug: string }>;
+}) {
+  return getContentShareMetadata("pv", await params);
 }

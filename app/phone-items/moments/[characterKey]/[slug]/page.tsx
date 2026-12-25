@@ -1,3 +1,4 @@
+import { getContentShareMetadata } from "@/lib/share-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PhoneShell from "@/components/phone/PhoneShell";
@@ -618,4 +619,10 @@ const choiceOptions: MomentChoiceOption[] = Array.isArray(
       </PhoneShell>
     </main>
   );
+}
+
+export async function generateMetadata({ params }: {
+  params: Promise<{ characterKey: string; slug: string }>;
+}) {
+  return getContentShareMetadata("moment", await params);
 }

@@ -1,3 +1,4 @@
+import { getContentShareMetadata } from "@/lib/share-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCardReadClient } from "@/lib/cards/card-read-cache";
@@ -770,4 +771,11 @@ const { data: relations } = await supabase
       </section>
     </main>
   );
+}
+
+
+export async function generateMetadata({ params }: {
+  params: Promise<{ slug: string }>;
+}) {
+  return getContentShareMetadata("card", await params);
 }
