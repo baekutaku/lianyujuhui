@@ -68,7 +68,6 @@ export default async function CallDetailPage({ params }: PageProps) {
     "/profile/baiqi.png";
 
  const translationHtml = item.content_json?.translationHtml ?? "";
-  const memoHtml = item.content_json?.memoHtml ?? "";
   const youtubeUrlCn = item.content_json?.youtubeUrlCn ?? item.embed_url ?? "";
   const youtubeUrlKr = item.content_json?.youtubeUrlKr ?? "";
 
@@ -86,7 +85,7 @@ return (
         />
       </PhoneShell>
 
-      {translationHtml || memoHtml ? (
+      {translationHtml ? (
         <aside className="call-detail-side">
           {translationHtml ? (
             <section className="call-detail-rich call-detail-translation">
@@ -98,15 +97,7 @@ return (
             </section>
           ) : null}
 
-          {memoHtml ? (
-            <section className="call-detail-rich call-detail-memo">
-              <div className="call-detail-rich-title">작업 기록</div>
-              <div
-                className="call-detail-rich-body call-detail-memo-body"
-                dangerouslySetInnerHTML={{ __html: memoHtml }}
-              />
-            </section>
-          ) : null}
+          
         </aside>
       ) : null}
     </div>

@@ -1663,13 +1663,7 @@ const [messageEditorEntries, setMessageEditorEntries] = useState<MessageNode[]>(
   />
 </div>
 
-<div className="form-field form-field-full">
-  <span>작업 메모 (관리용)</span>
-  <SmartEditor
-    name="call_memo_html"
-    initialValue={values.call_memo_html}
-  />
-</div>
+<input type="hidden" name="call_memo_html" value={values.call_memo_html} />
         </div>
       ) : null}
 
