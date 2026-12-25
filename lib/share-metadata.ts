@@ -1,3 +1,8 @@
+import {
+  getImageDerivativeObject,
+  resolveImageDerivativeUrl
+} from "@/lib/media/image-derivative-server";
+
 import "server-only";
 import type { Metadata } from "next";
 import { createClient } from "@supabase/supabase-js";
@@ -326,7 +331,42 @@ export async function getContentShareMetadata(
         image(item.thumbnail_url) ||
         image(item.cover_image_url);
 
-      if (!cover && kind !== "card") {
+      if (kind === "card") {
+        try {
+          const cardImages = await result(
+            db
+              .from("card_images")
+              .select("url,is_list_default,is_detail_before")
+              .eq("card_id", str(item.id))
+              .order("sort_order", { ascending: true })
+          );
+
+          cover =
+            image(
+              cardImages.find(r => r.is_list_default === true)?.url
+            ) ||
+            image(
+              cardImages.find(r => r.is_detail_before === true)?.url
+            ) ||
+            cover ||
+            image(cardImages[0]?.url);
+
+          if (cover) {
+            const derivatives = await getImageDerivativeObject([cover]);
+
+            cover =
+              image(
+                resolveImageDerivativeUrl(
+                  cover,
+                  derivatives,
+                  "display"
+                )
+              ) || cover;
+          }
+        } catch {
+          // Keep the existing image when the derivative is unavailable.
+        }
+      } else if (!cover) {
         cover = await archiveImage(kind, item.id);
       }
 
