@@ -774,8 +774,66 @@ const { data: relations } = await supabase
 }
 
 
-export async function generateMetadata({ params }: {
+async function originalCardGenerateMetadata({ params }: {
   params: Promise<{ slug: string }>;
 }) {
   return getContentShareMetadata("card", await params);
+}
+
+
+export async function generateMetadata(
+  ...args: Parameters<typeof originalCardGenerateMetadata>
+): Promise<import("next").Metadata> {
+  const metadata: import("next").Metadata =
+    await originalCardGenerateMetadata(...args);
+
+  if (!metadata.twitter?.images) return metadata;
+
+  const images = metadata.twitter.images;
+  const first = Array.isArray(images) ? images[0] : images;
+
+  if (!first) return metadata;
+
+  const raw = typeof first === "string"
+    ? first
+    : first instanceof URL
+      ? first.href
+      : String(first.url);
+
+  let source: URL;
+
+  try {
+    source = new URL(raw);
+  } catch {
+    return metadata;
+  }
+
+  if (
+    source.origin !==
+    "https://pub-bc2d762798304ce7babbf64eee444168.r2.dev" ||
+    source.username ||
+    source.password ||
+    source.search ||
+    source.hash ||
+    !/^\/(?:cards\/|\.variants\/)/.test(source.pathname) ||
+    !/\.(jpg|jpeg|png|webp)$/i.test(source.pathname)
+  ) {
+    return metadata;
+  }
+
+  const share = new URL(
+    "/api/share-card-image",
+    "https://lianyujuhui.com"
+  );
+
+  share.searchParams.set("src", source.href);
+
+  return {
+    ...metadata,
+    twitter: {
+      ...metadata.twitter,
+      card: "summary_large_image",
+      images: [share.href],
+    },
+  };
 }
