@@ -1,3 +1,4 @@
+import ContentShareButton from "@/components/share/ContentShareButton";
 import { getContentShareMetadata } from "@/lib/share-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -620,6 +621,8 @@ const { data: relations } = await supabase
 
           <h1 className="card-detail-figma-title">{card.title}</h1>
 
+
+
           <div className="card-detail-primary-meta">
             <span className="card-detail-soft-pill card-detail-rarity-pill">
               {getRarityLabel(card.rarity)}
@@ -632,7 +635,9 @@ const { data: relations } = await supabase
             {!card.is_published && admin ? (
               <span className="card-detail-soft-pill">비공개 초안</span>
             ) : null}
-          </div>
+          
+{card.is_published && tags.length === 0 ? <ContentShareButton title={card.title} version="5" /> : null}
+</div>
 
           {tags.length > 0 ? (
             <div className="card-detail-tag-row">
@@ -645,7 +650,9 @@ const { data: relations } = await supabase
                   #{item}
                 </Link>
               ))}
-            </div>
+            
+{card.is_published ? <ContentShareButton title={card.title} version="5" /> : null}
+</div>
           ) : null}
 
           {card.summary ? (

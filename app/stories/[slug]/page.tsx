@@ -1,3 +1,4 @@
+import ContentShareButton from "@/components/share/ContentShareButton";
 import { getContentShareMetadata } from "@/lib/share-metadata";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -894,6 +895,8 @@ const hasConnections =
 
       <h1 className="story-page-title">{story.title}</h1>
 
+
+
        <div className="meta-row story-top-meta">
         <span className="meta-pill">
           {getStorySubtypeLabel(story.subtype)}
@@ -916,7 +919,9 @@ const hasConnections =
         {!story.is_published && admin ? (
           <span className="meta-pill">비공개 초안</span>
         ) : null}
-      </div>
+      
+{story.is_published && story.visibility === "public" ? <ContentShareButton title={story.title} /> : null}
+</div>
 
 
       <div className="story-top-actions">

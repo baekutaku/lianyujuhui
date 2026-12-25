@@ -1,3 +1,4 @@
+import ContentShareButton from "@/components/share/ContentShareButton";
 import { getContentShareMetadata } from "@/lib/share-metadata";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -320,6 +321,8 @@ export default async function EventDetailPage({
             <p className="page-eyebrow">Archive / Events</p>
             <h1 className="story-page-title">{event.title}</h1>
 
+
+
             <div className="meta-row story-top-meta">
               <span className="meta-pill">
                 {getEventSubtypeLabel(event.subtype)}
@@ -344,7 +347,9 @@ export default async function EventDetailPage({
               {event.visibility === "private" && admin ? (
                 <span className="meta-pill">비공개</span>
               ) : null}
-            </div>
+            
+{event.is_published && event.visibility === "public" ? <ContentShareButton title={event.title} /> : null}
+</div>
 
                  <div className="story-top-actions">
               <Link

@@ -1,3 +1,4 @@
+import ContentShareButton from "@/components/share/ContentShareButton";
 import { getContentShareMetadata } from "@/lib/share-metadata";
 import { loadPvBySlug } from "@/lib/extra/pv/slug";
 import Link
@@ -614,6 +615,8 @@ export default async function Page({
             {item.title}
           </h1>
 
+
+
           <p className="extra-description">
             {[
               item.release_date,
@@ -661,7 +664,9 @@ export default async function Page({
             ← PV 목록
           </Link>
 
-        </div>
+        
+{item.is_published ? <ContentShareButton title={item.title} /> : null}
+</div>
 
       </header>
 
